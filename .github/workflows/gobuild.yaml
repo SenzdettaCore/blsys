@@ -87,13 +87,6 @@ jobs:
             cgo: "1"
             cc: "armv7a-linux-androideabi24-clang"
 
-          - os: android
-            arch: riscv64
-            goarm: ""
-            tag: riscv64
-            cgo: "1"
-            cc: "riscv64-linux-android35-clang"
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
