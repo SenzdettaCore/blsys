@@ -44,7 +44,7 @@ bash -c "# code above"
 Ideally, blsys is used as a build system—and that's the reason I built it. <br>
 To use it in your project, simply run:
 ```bash
-cd to/my/project
+cd to/me/project
 curl -sfL 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/install.sh' -o install.sh
 curl -sfL 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/uninstall.sh' -o uninstall.sh
 mkdir -p .blsys
@@ -55,7 +55,7 @@ touch .blsys/uninstall.sh # where you write how to remove your app
 Or with [gitflow](https://github.com/SenzdettaCore/gitflow). <br>
 To set it up:
 ```bash
-cd to/my/project
+cd to/me/project
 mkdir -p .action
 touch .action/checkout.gpc
 # populate checkout.gpc with this to fetch install.sh and uninstall.sh via gitflow
@@ -71,11 +71,11 @@ Then run:
 ```bash
 # make sure the 'project' repo is inside to/you/project, and make sure it is loaded by gitflow.
 
-gitflow --init to/you/project
-gitflow --runaction to/you/
+gitflow --init to/me/
+gitflow --runaction to/me/
 ```
 
-However, that requires `to/you/project/.gprofile.txt`, `to/you/.gpconfig/`, and add `to/you/.gpignore.txt` if you want to ignore a certain repo. <br>
+However, that requires `to/me/project/.gprofile.txt`, `to/me/.gpconfig/`, and add `to/me/.gpignore.txt` if you want to ignore a certain repo. <br>
 So this approach is better suited if you also use the gitflow ecosystem.
 
 ## Pros vs Cons
@@ -83,7 +83,7 @@ So this approach is better suited if you also use the gitflow ecosystem.
 Pro: The manual approach via curl is fairly easy and doesn't require specific tools like gitflow. <br>
 Con: `install.sh` and `uninstall.sh` are not automatically updated.
 
-### GitFlow (ruby)
+### GitFlow (ruby action)
 Pro: `install.sh` and `uninstall.sh` will be automatically updated on push or via `--runaction`. <br>
 Con: Requires Ruby and gitflow to be installed.
 
@@ -97,14 +97,14 @@ bash repo/install.sh # <options...>
 # blsys will be automatically downloaded to the user's system
 ```
 
-### Example `.blsys/install.sh`
+### Example .blsys/install.sh
 ```bash
 function blsys::install() {
     # instructions to build your app
 }; readonly -f blsys::install
 ```
 
-### Example `.blsys/uninstall.sh`
+### Example .blsys/uninstall.sh
 ```bash
 function blsys::uninstall() {
     # instructions to remove your app
@@ -187,8 +187,3 @@ Writing its full documentation here would be way too long. <br>
 You can open <code>https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/CATEGORY/NAME.md</code>. <br>
 For example: [format/argsfmt](https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/format/argsfmt.md). <br>
 If that's too much trouble, you can open `module/codegen/scripts/` directly in this repo and browse the `.md` files.
-
-## Demo
-I know reading is boring, so check these out: <br>
-[Manual Setup Demo](.artifact/video/manual.mp4) <br>
-[Gitflow Setup Demo](.artifact/video/gitflow.mp4)
