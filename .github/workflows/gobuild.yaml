@@ -1,4 +1,4 @@
-name: Build Go Binaries (Linux & Android)
+name: Go Build
 
 on:
   push:
@@ -101,7 +101,7 @@ jobs:
           CC_NAME: ${{ matrix.cc }}
         run: |
           set -euo pipefail
-          if [ "${CGO_ENABLED}" = "1" ]; then
+          if [[ "${CGO_ENABLED}" = "1" ]]; then
             NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-$(ls -d /usr/local/lib/android/sdk/ndk/* | sort -V | tail -n 1)}"
             TOOLCHAIN="${NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin"
             export CC="${TOOLCHAIN}/${CC_NAME}"
@@ -110,16 +110,27 @@ jobs:
 
           RAW_NAME="${REPO_NAME:-$(basename "${PWD}")}"
           BIN_NAME=$(printf '%s' "${RAW_NAME}" | tr '[:upper:]' '[:lower:]')
-          OUT_DIR=".artifact/${TARGET_TAG}"
-          mkdir -p "${OUT_DIR}"
+          OUT_FILE=".artifact/${BIN_NAME}-${TARGET_TAG}"
+          mkdir -p ".artifact"
           (cd "${GO_PACKAGE}" && go mod tidy)
-          (cd "${GO_PACKAGE}" && go build -ldflags="-s -w" -trimpath -o "${OUT_DIR}/${BIN_NAME}" .)
+          (cd "${GO_PACKAGE}" && go build -ldflags="-s -w" -trimpath -o "${OUT_FILE}" .)
 
       - name: Upload artifact
+        env:
+          TARGET_TAG: ${{ matrix.os }}-${{ matrix.tag }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          set -euo pipefail
+          RAW_NAME="${REPO_NAME:-$(basename "${PWD}")}"
+          BIN_NAME=$(printf '%s' "${RAW_NAME}" | tr '[:upper:]' '[:lower:]')
+          echo "ARTIFACT_FILE=.artifact/${BIN_NAME}-${TARGET_TAG}" >> "${GITHUB_ENV}"
+        id: prep_artifact
+
+      - name: Upload artifact file
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.os }}-${{ matrix.tag }}
-          path: .artifact/${{ matrix.os }}-${{ matrix.tag }}/
+          name: ${{ github.event.repository.name }}-${{ matrix.os }}-${{ matrix.tag }}
+          path: ${{ env.ARTIFACT_FILE }}
           if-no-files-found: error
 
   publish:
@@ -135,10 +146,18 @@ jobs:
         with:
           ref: main
 
-      - name: Download all artifacts into .artifact/
+      - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
-          path: .artifact/
+          path: .artifact_tmp/
+
+      - name: Flatten into .artifact/<name>-<machine>-<arch>
+        run: |
+          set -euo pipefail
+          rm -rf .artifact
+          mkdir -p .artifact
+          find .artifact_tmp -type f -exec mv -f {} .artifact/ \;
+          rm -rf .artifact_tmp
 
       - name: Commit and push .artifact to main
         run: |
@@ -147,9 +166,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -f .artifact/
           if git diff --cached --quiet; then
-            echo "Nothing changed."
+            echo "Nothing changed to commit."
             exit 0
           fi
-          git commit -m "chore(build): update .artifact binaries [skip ci]"
+          git commit -m "Build: .artifact/* binaries [skip ci]"
           git pull --rebase origin main
           git push origin main
