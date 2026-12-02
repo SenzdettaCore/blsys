@@ -1,0 +1,102 @@
+name: Build Go Binaries (Linux & Android)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  GO_PACKAGE: .
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            goarm: ""
+            tag: amd64
+
+          - os: linux
+            arch: arm64
+            goarm: ""
+            tag: arm64
+
+          - os: linux
+            arch: "386"
+            goarm: ""
+            tag: "386"
+
+          - os: linux
+            arch: arm
+            goarm: "7"
+            tag: armv7
+
+          - os: linux
+            arch: arm
+            goarm: "6"
+            tag: armv6
+
+          - os: android
+            arch: arm64
+            goarm: ""
+            tag: arm64
+
+          - os: android
+            arch: amd64
+            goarm: ""
+            tag: amd64
+
+          - os: android
+            arch: "386"
+            goarm: ""
+            tag: "386"
+
+          - os: android
+            arch: arm
+            goarm: "7"
+            tag: armv7
+
+          - os: android
+            arch: arm
+            goarm: "6"
+            tag: armv6
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build binary
+        env:
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+          GOARM: ${{ matrix.goarm }}
+          TARGET_TAG: ${{ matrix.os }}-${{ matrix.tag }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          CGO_ENABLED: 0
+        run: |
+          set -euo pipefail
+          RAW_NAME="${REPO_NAME:-$(command basename "${PWD}")}"
+          BIN_NAME=$(printf '%s' "${RAW_NAME}" | command tr '[:upper:]' '[:lower:]')
+          OUT_DIR=".artifact/${TARGET_TAG}"
+          command mkdir -p "${OUT_DIR}"
+          (cd "${GO_PACKAGE}" && command go mod tidy)
+          (cd "${GO_PACKAGE}" && command go build -ldflags="-s -w" -trimpath -o "${OUT_DIR}/${BIN_NAME}" .)
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}-${{ matrix.tag }}
+          path: .artifact/${{ matrix.os }}-${{ matrix.tag }}/
+          if-no-files-found: error
