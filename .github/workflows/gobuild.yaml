@@ -101,7 +101,7 @@ jobs:
           CC_NAME: ${{ matrix.cc }}
         run: |
           set -euo pipefail
-          if [[ "${CGO_ENABLED}" = "1" ]]; then
+          if [ "${CGO_ENABLED}" = "1" ]; then
             NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-$(ls -d /usr/local/lib/android/sdk/ndk/* | sort -V | tail -n 1)}"
             TOOLCHAIN="${NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin"
             export CC="${TOOLCHAIN}/${CC_NAME}"
@@ -121,3 +121,35 @@ jobs:
           name: ${{ matrix.os }}-${{ matrix.tag }}
           path: .artifact/${{ matrix.os }}-${{ matrix.tag }}/
           if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download all artifacts into .artifact/
+        uses: actions/download-artifact@v4
+        with:
+          path: .artifact/
+
+      - name: Commit and push .artifact to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f .artifact/
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "chore(build): update .artifact binaries [skip ci]"
+          git pull --rebase origin main
+          git push origin main
