@@ -1,19 +1,19 @@
-# blsys
-blsys adalah tool untuk memudahkan pembuatan script bash terutama yang berurusan dengan project building dan setup di linux. <br>
-blsys dibuat agar script bash tidak bergantung pada binary external seperti:
+# Blsys
+blsys is a tool to simplify writing Bash scripts, especially those dealing with project building and setup on Linux. <br>
+blsys is designed so that Bash scripts do not depend on external binaries such as:
 - basename
 - whoami
 - chmod
 - rm
 - cat
-- dan lain².
+- and so on.
 
-blsys ingin "seharusnya script pembuild harus mentah dan tidak butuh bnyak binary untuk berjalan". <br>
-dengan blsys setidaknya kebergantungannya hanya pada blsys untuk urusan tugas dasar sampai menengah.
+blsys aims for the idea that "build scripts should be raw and not need many binaries to run." <br>
+With blsys, dependencies are at least limited to blsys itself for basic to intermediate tasks.
 
 ## Usage
-blsys mempunya opsi opsi command line untuk urusan code generator, io, file system, dan yang lain². <br>
-contohnya:
+blsys provides command-line options for code generation, I/O, file system operations, and more. <br>
+For example:
 ```bash
 blsys --copy --type dir --source mypath --dest mydest
 blsys --remove mypath
@@ -27,83 +27,87 @@ blsys --geteuid
 blsys --install --mode 'direct' --packages 'python3-requests::python-requests::requests::@pip(requests>=2)' --backend 'pip = "pip install --upgrade --break-system-packages {}"'
 ```
 
-meskipun punya opsi command line dan bisa di install langsung dengan:
+Even though it has command-line options, it can be installed directly with:
 ```bash
-# NOTE: butuh sudo jika euid > 0
+# NOTE: requires sudo if euid > 0
 
-curl -sfL "https://raw.githubusercontent.com/SenzdettaCore/blsys/main/.artifact/prebuild/blsys-$(uname -o)-$(uname -m)" -o "${PREFIX:-/usr}/bin/blsys"
-# atau via go jika os dan arch mu tidak didukung
-GOPROXY='direct' GOBIN="${PREFIX:-/usr}/bin" go install -ldflags='-s -w' -trimpath 'https://github.com/SenzdettaCore/blsys@latest'
+curl -sfL "https://raw.githubusercontent.com/SenzdettaCore/blsys/main/.artifact/prebuild/blsys-$(uname -o | tr '[:upper:]' '[:lower:]' | cut -d/ -f2-)-$(uname -m | tr '[:upper:]' '[:lower:]')" -o "${PREFIX:-/usr}/bin/blsys"
+chmod 0755 "${PREFIX:-/usr}/bin/blsys"
 
-# NOTE: synax diatas tidak berlaku di shell selain bash, bungkus dengan:
-bash -c "# kode tadi"
+# or via go if your OS and arch are not supported
+GOPROXY='direct' GOBIN="${PREFIX:-/usr}/bin" go install -ldflags='-s -w' -trimpath 'github.com/SenzdettaCore/blsys@latest'
+
+# NOTE: the syntax above does not work in shells other than bash, wrap it with:
+bash -c "# code above"
 ```
 
-idealnya blsys digunakan sebagai build system dan itulah alasan aku membuatnya. <br>
-cara memakainya di project mu, cukup jalankan:
+Ideally, blsys is used as a build system—and that's the reason I built it. <br>
+To use it in your project, simply run:
 ```bash
 cd to/my/project
 curl -sfL 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/install.sh' -o install.sh
 curl -sfL 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/uninstall.sh' -o uninstall.sh
 mkdir -p .blsys
-touch .blsys/install.sh # ini tempatmu menulis cara membuild apps mu
-touch .blsys/uninstall.sh # ini tempatmu menulis cara menghapus apps mu
+touch .blsys/install.sh # where you write how to build your app
+touch .blsys/uninstall.sh # where you write how to remove your app
 ```
 
-atau dengan [gitflow](https://github.com/SenzdettaCore/gitflow). <br>
-dan cara setupnya dengan:
+Or with [gitflow](https://github.com/SenzdettaCore/gitflow). <br>
+To set it up:
 ```bash
 cd to/my/project
 mkdir -p .action
 touch .action/checkout.gpc
-# isi checkout.gpc dengan ini untuk mengambil install.sh dan uninstall.sh via gitflow
+# populate checkout.gpc with this to fetch install.sh and uninstall.sh via gitflow
 cat >> .action/checkout.gpc << 'EOF'
 checkout: {
     'ruby/blsys' -> 'blsys.rb'
 }
 EOF
-# NOTE: membutuhkan ruby terinstall.
+# NOTE: requires ruby to be installed.
 ```
 
-lalu jalanlan:
+Then run:
 ```bash
-# pastikan repo 'project' ada di dalam to/you/project, dan pastikan dia di muat oleh gitflow.
+# make sure the 'project' repo is inside to/you/project, and make sure it is loaded by gitflow.
+
+gitflow --init to/you/project
 gitflow --runaction to/you/
 ```
 
-tapi itu membutuhkan to/you/.gpconfig/ dan tambahkan to/you/gpignore.txt jika ingin meng-ignore suatu repo. <br>
-jadi cara yang ini lebih cocok jika kamu juga menggunakan ekosistem gitflow.
+However, that requires `to/you/project/.gprofile.txt`, `to/you/.gpconfig/`, and add `to/you/.gpignore.txt` if you want to ignore a certain repo. <br>
+So this approach is better suited if you also use the gitflow ecosystem.
 
-## Pro VS Contra
+## Pros vs Cons
 ### Manual (curl)
-Pro: cara manual via curl cukup mudah dan tidak membutuhkan tool apesifik seperti gitflow. <br>
-Contra: install.sh dan uninstall.sh tidak otomatis terupdate.
+Pro: The manual approach via curl is fairly easy and doesn't require specific tools like gitflow. <br>
+Con: `install.sh` and `uninstall.sh` are not automatically updated.
 
 ### GitFlow (ruby)
-Pro: membutuhkan ruby dan gitflow terinstall. <br>
-Contra: install.sh dan uninstall.sh akan otomatis di terupdate saat push atau via --runaction.
+Pro: `install.sh` and `uninstall.sh` will be automatically updated on push or via `--runaction`. <br>
+Con: Requires Ruby and gitflow to be installed.
 
 ## Info
-file .blsys/install.sh dan .blsys/uninstall.sh harus berupa fungsi. <br>
-fungsi ini akan otomatis di panggil oleh install.sh dan uninstall.sh yang ada di root project (saat anda menjalankan curl tadi). <br>
-dan user mu tidak perlu mengunduh blsys secara manual, script install.sh dan uninstall.sh di root, akan mengunduhnya secara otomatis, user cukup lakukan flow install seperti biasa:
+The `.blsys/install.sh` and `.blsys/uninstall.sh` files must be functions. <br>
+These functions will be automatically called by `install.sh` and `uninstall.sh` at the root of the project (from running the curl commands earlier). <br>
+Your users won't need to download blsys manually—the `install.sh` and `uninstall.sh` scripts at the root will download it automatically. Users just follow the usual install flow:
 ```bash
 git clone https://git/dev/repo
 bash repo/install.sh # <options...>
-# blsys akan otomatis terunduh ke system user
+# blsys will be automatically downloaded to the user's system
 ```
 
-### Contoh .blsys/install.sh
+### Example `.blsys/install.sh`
 ```bash
 function blsys::install() {
-    # intruksi membuild aplikasi mu
+    # instructions to build your app
 }; readonly -f blsys::install
 ```
 
-### Contoh .blsys/uninstall.sh
+### Example `.blsys/uninstall.sh`
 ```bash
 function blsys::uninstall() {
-    # intruksi menghapus aplikasi mu
+    # instructions to remove your app
 }; readonly -f blsys::uninstall
 ```
 
@@ -129,7 +133,7 @@ function blsys::install() {
     path::ensure_path
     app::automove_app
 
-    ### intruksi spesifik untuk membuikd app mu disini...
+    ### specific instructions to build your app here...
 
     iofs::chmod "(
         0755|${__app_path__}/${__appname__}
@@ -165,26 +169,26 @@ function blsys::uninstall() {
     command blsys --remove "${__bindir__}/${__appname__}"
     command blsys --remove "${__root__}"
 
-    ### intruksi spesifik untuk menghapus app mu disini...
+    ### specific instructions to remove your app here...
 
     trap - ERR EXIT
 }; readonly -f blsys::uninstall
 ```
 
-untuk contoh .blsys/install.sh dan .blsys/uninstall.sh kamu bisa liat repo² di [github.com/Senzdetta/](https://github.com/Senzdetta/).
+For examples of `.blsys/install.sh` and `.blsys/uninstall.sh`, you can check out the repos at [github.com/Senzdetta/](https://github.com/Senzdetta/).
 
 ## NOTE
-idealnya bash versi user harus diatas 4.x, tapi blsys tidak menolaknya dan tetap menjaga compatibilitasnya, tapi bukan tidak mungkin jika ada sdikit banyak keanehan pada behaviour/flow tertentu. <br>
-untuk macos/darwin, aku tidak terlalu menau soal itu, blsys hanya menargetkan linux dan android dan sudah pasti jalan disana, karna aku sendiri juga memakainya sebagai build system aplikasiku.
+Ideally, the user's Bash version should be above 4.x, though blsys doesn't reject lower versions and still tries to maintain compatibility—though minor quirks in certain behaviors/flows are possible. <br>
+As for macOS/Darwin, I don't really know much about that; blsys only targets Linux and Android and is confirmed to work there, since I also use it as the build system for my own apps.
 
 ## --codegen
---codegen adalah awal dari semuanya. <br>
-akan sangat panjang jika menulis dokumentasinya di sini. <br>
-kamu bisa buka <code>https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/CATEGORY/NAME.md</code>. <br>
-contohnya: [format/argsfmt](https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/format/argsfmt.md). <br>
-jika itu terlalu sulit, bisa dengan buka langsung `module/codegen/script/` di repo ini dan telusuri .md nya.
+`--codegen` is where it all starts. <br>
+Writing its full documentation here would be way too long. <br>
+You can open <code>https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/CATEGORY/NAME.md</code>. <br>
+For example: [format/argsfmt](https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/format/argsfmt.md). <br>
+If that's too much trouble, you can open `module/codegen/scripts/` directly in this repo and browse the `.md` files.
 
 ## Demo
-aku tau, membaca itu membosankan, silahkan lihat ini: <br>
-[Demo Setup Manual](.artifact/video/manual.mp4) <br>
-[Demo Setup Dengan Gitflow](.artifact/video/gitflow.mp4)
+I know reading is boring, so check these out: <br>
+[Manual Setup Demo](.artifact/video/manual.mp4) <br>
+[Gitflow Setup Demo](.artifact/video/gitflow.mp4)

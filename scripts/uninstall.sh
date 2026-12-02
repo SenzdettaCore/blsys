@@ -89,6 +89,7 @@ function download_binary() {
         'armv6l' | 'armv6a') machine='armv6l' ;;
         '386' | 'i686') machine='i686' ;;
         'amd64' | 'x86_64') machine='x86_64' ;;
+        'riscv' | 'riscv32') machine='riscv' ;;
     esac
 
     local url="raw.githubusercontent.com/SenzdettaCore/blsys/main/.artifact/prebuild/blsys-${os}-${machine}"
