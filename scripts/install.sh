@@ -24,7 +24,7 @@ fi
 
 echo -ne "\x1b[1;34m[*] \x1b[0m${msgblsys}: \x1b[0;32m${blsys_url}\x1b[0m"
 export GOPROXY='direct'
-export GOBIN="${PREFIX:-/usr}/bin" 
+export GOBIN="${PREFIX:-/usr}/bin"
 command go install "${blsys_url}" > /dev/null 2>&1
 if [[ ${?} -eq 0 ]]; then
     echo -e " \x1b[1;90m- \x1b[0mexit: \x1b[0;32m${?}\x1b[0m"
