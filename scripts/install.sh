@@ -82,6 +82,7 @@ function compile_from_source() {
 function download_binary() {
     local os="${1,,}"
     local machine="${2,,}"
+    machine="${machine#*/}"
 
     case "${machine}" in
         'arm64' | 'aarch64') machine='aarch64' ;;
