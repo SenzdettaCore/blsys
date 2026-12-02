@@ -57,28 +57,28 @@ jobs:
             goarm: ""
             tag: arm64
             cgo: "1"
-            cc: "aarch64-linux-android21-clang"
+            cc: "aarch64-linux-android24-clang"
 
           - os: android
             arch: amd64
             goarm: ""
             tag: amd64
             cgo: "1"
-            cc: "x86_64-linux-android21-clang"
+            cc: "x86_64-linux-android24-clang"
 
           - os: android
             arch: "386"
             goarm: ""
             tag: "386"
             cgo: "1"
-            cc: "i686-linux-android21-clang"
+            cc: "i686-linux-android24-clang"
 
           - os: android
             arch: arm
             goarm: "7"
             tag: armv7
             cgo: "1"
-            cc: "armv7a-linux-androideabi21-clang"
+            cc: "armv7a-linux-androideabi24-clang"
 
     steps:
       - name: Checkout repository
@@ -89,17 +89,6 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-
-      - name: Setup Android NDK
-        if: matrix.os == 'android'
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK toolchain
-        if: matrix.os == 'android'
-        run: |
-          set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "ndk;27.1.12297006"
 
       - name: Build binary
         env:
@@ -113,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${CGO_ENABLED}" = "1" ]]; then
-            NDK_ROOT="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-${ANDROID_HOME}/ndk/27.1.12297006}}"
+            NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-$(ls -d /usr/local/lib/android/sdk/ndk/* | sort -V | tail -n 1)}"
             TOOLCHAIN="${NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin"
             export CC="${TOOLCHAIN}/${CC_NAME}"
             export CXX="${TOOLCHAIN}/${CC_NAME%clang}clang++"
