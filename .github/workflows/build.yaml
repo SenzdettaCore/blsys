@@ -10,7 +10,7 @@ env:
   GO_PROJECT: .
   EXTRA_GO_BUILD_FLAGS: "" # example: '-tags sqlite_omit_load_extension'
   EXTRA_LDFLAGS: "" # example: '-X main.version=dev'
-  EXTRA_CGO_CFLAGS: "" # example: '-I/usr/include/custom'
+  EXTRA_CGO_CFLAGS: "" # example: '-I /usr/include/custom'
   EXTRA_CGO_LDFLAGS: "" # example: '-lm'
 
 jobs:
