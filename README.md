@@ -1,154 +1,142 @@
-# Blsys
-blsys is a tool to simplify writing Bash scripts, especially those dealing with project building and setup on Linux. <br>
-blsys is designed so that Bash scripts do not depend on external binaries such as:
-- basename
-- whoami
-- chmod
-- rm
-- cat
-- and so on.
+# BLSYS
+**BLSYS** is a CLI tool that makes writing Bash-based install and uninstall scripts easier and shorter.
 
-blsys aims for the idea that "build scripts should be raw and not need many binaries to run." <br>
-With blsys, dependencies are at least limited to blsys itself for basic to intermediate tasks.
+## Purpose
+BLSYS exists so your Bash scripts don't have to depend on the system's built-in *binaries*, which often behave differently from one environment to another. <br>
+BLSYS wraps a bunch of common needs into consistent CLI commands, from I/O, *filesystem*, and *path* stuff to *code generators*, HTTP *fetch*, and other abstractions. <br>
+On top of that, BLSYS has a `--codegen` feature that spits out Bash snippets you can *source*, giving you a DSL-like syntax that makes writing scripts easier and faster.
 
-## Usage
-blsys provides command-line options for code generation, I/O, file system operations, and more. <br>
-For example:
+## How to Use BLSYS
+There are two ways to look at it: <br>
+as a **developer** building a project, and as a **user** installing that project.
+
+---
+
+### 1. As a Developer (Integrating BLSYS into Your Project)
+If you want to use BLSYS as the *installer*/*uninstaller* for your project, follow these steps:
+
+#### Step 1: Install `blsys` on Your Machine for Testing
+Run one of the methods below:
 ```bash
-blsys --copy --type dir --source mypath --dest mydest
-blsys --remove mypath
-blsys --fsclear --type file --target mydest
-blsys --platform
-blsys --codegen 'iofs/chmod'
-blsys --tmpdir
-blsys --optdir
-blsys --runcmd 'gcc -O3 -flto -s mytool.c -o mytool' --print 'Build mytool' --no-suppress
-blsys --geteuid
-blsys --install --mode 'direct' --packages 'python3-requests::python-requests::requests::@pip(requests>=2)' --backend 'pip = "pip install --upgrade --break-system-packages {}"'
+# Via prebuilt release
+bash -ci '
+    sd=""
+    [[ "${EUID}" -ne 0 ]] && sd="sudo"
+    ${sd} curl -sfL "https://github.com/SenzdettaCore/blsys/releases/download/latest/blsys-$(uname -o | tr "[:upper:]" "[:lower:]" | cut -d/ -f2-)-$(uname -m | tr "[:upper:]" "[:lower:]")" -o "${PREFIX:-/usr}/bin/blsys"
+    ${sd} chmod 0755 "${PREFIX:-/usr}/bin/blsys"
+'
+
+# Via compile from source
+bash -ci '
+    sd=""
+    [[ "${EUID}" -ne 0 ]] && sd="sudo"
+    GOBIN="${PREFIX:-/usr}/bin" ${sd} go install https://github.com/SenzdettaCore/blsys@latest
+'
+
+# Validate the installation
+blsys --help
 ```
 
-Even though it has command-line options, it can be installed directly with:
+#### Step 2: Grab `install.sh` and `uninstall.sh` Into Your Project *Root*
+Go to your project's *root* directory and run:
 ```bash
-# NOTE: requires sudo if euid > 0
-
-curl -sfL "https://raw.githubusercontent.com/SenzdettaCore/blsys/main/.artifact/prebuild/blsys-$(uname -o | tr '[:upper:]' '[:lower:]' | cut -d/ -f2-)-$(uname -m | tr '[:upper:]' '[:lower:]')" -o "${PREFIX:-/usr}/bin/blsys"
-chmod 0755 "${PREFIX:-/usr}/bin/blsys"
-
-# or via go if your OS and arch are not supported
-GOPROXY='direct' GOBIN="${PREFIX:-/usr}/bin" go install -ldflags='-s -w' -trimpath 'github.com/SenzdettaCore/blsys@latest'
-
-# NOTE: the syntax above does not work in shells other than bash, wrap it with:
-bash -c "# code above"
-```
-
-Ideally, blsys is used as a build system—and that's the reason I built it. <br>
-To use it in your project, simply run:
-```bash
-cd to/me/project
 curl -sfL 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/install.sh' -o install.sh
 curl -sfL 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/uninstall.sh' -o uninstall.sh
 mkdir -p .blsys
-touch .blsys/install.sh # where you write how to build your app
-touch .blsys/uninstall.sh # where you write how to remove your app
+touch .blsys/install.sh
+touch .blsys/uninstall.sh
 ```
 
-## Info
-The `.blsys/install.sh` and `.blsys/uninstall.sh` files must be functions. <br>
-These functions will be automatically called by `install.sh` and `uninstall.sh` at the root of the project (from running the curl commands earlier). <br>
-Your users won't need to download blsys manually—the `install.sh` and `uninstall.sh` scripts at the root will download it automatically. Users just follow the usual install flow:
-```bash
-git clone https://git/dev/repo
-bash repo/install.sh # <options...>
-# blsys will be automatically downloaded to the user's system
-```
-
-### Example .blsys/install.sh
+Next, put your app's install/build logic in `.blsys/install.sh`:
 ```bash
 function blsys::install() {
-    # instructions to build your app
+    # Your install logic goes here
 }; readonly -f blsys::install
 ```
 
-### Example .blsys/uninstall.sh
+And put your app's removal logic in `.blsys/uninstall.sh`:
 ```bash
 function blsys::uninstall() {
-    # instructions to remove your app
+    # Your uninstall logic goes here
 }; readonly -f blsys::uninstall
 ```
 
-### install.sh template
+Both functions get *sourced* and called automatically by BLSYS. <br>
+As a *developer*, you only need to worry about the files inside `.blsys/*`. No need to touch `install.sh` or `uninstall.sh` in the *root*, since all they do is *bootstrap* BLSYS onto the user's machine and then run your logic.
+
+> **Example implementation:** Check out the repos at [Senzdetta](https://github.com/Senzdetta/) for projects that use BLSYS.
+
+#### Early Warning: The `app/automove_app` Module
+When using `--codegen` or importing modules like this:
 ```bash
-function blsys::install() {
-    import "(
-        universe
-    )"
-
-    while [[ ${#} -gt 0 ]]; do 
-        case "${1}" in
-            '--home') args::takevalue 'HOME' "${@}"; shift ;;
-        esac
-        shift
-    done
-
-    format::argsfmt --print-init
-    format::argsfmt '--home' "${HOME}"
-    format::argsfmt --print-endline
-
-    package::finsdep
-    path::ensure_path
-    app::automove_app
-
-    ### specific instructions to build your app here...
-
-    iofs::chmod "(
-        0755|${__app_path__}/${__appname__}
-    )"
-
-    iofs::makelink "(
-        default|${__app_path__}/${__appname__} -> ${__bindir__}/${__appname__}
-    )"
-
-    system::cmdcheck "${__appname__}"
-    trap - ERR EXIT
-}; readonly -f blsys::install
+import '(
+    universe
+)'
 ```
 
-### uninstall.sh template
+There's one pretty dangerous module you should watch out for: **`app/automove_app`**:
 ```bash
-function blsys::uninstall() {
-    import "(
-        universe
-    )"
+import '(
+    app/automove_app
+)'
 
-    while [[ ${#} -gt 0 ]]; do 
-        case "${1}" in
-            '--home') args::takevalue 'HOME' "${@}"; shift ;;
-        esac
-        shift
-    done
-
-    format::argsfmt --print-init
-    format::argsfmt '--home' "${HOME}"
-    format::argsfmt --print-endline
-
-    command blsys --remove "${__bindir__}/${__appname__}"
-    command blsys --remove "${__root__}"
-
-    ### specific instructions to remove your app here...
-
-    trap - ERR EXIT
-}; readonly -f blsys::uninstall
+app::automove_app # Understand the flow and its impact before running this
 ```
 
-For examples of `.blsys/install.sh` and `.blsys/uninstall.sh`, you can check out the repos at [github.com/Senzdetta/](https://github.com/Senzdetta/).
+> **Heads up:** Running `app::automove_app` will **move** (*move*, not copy) your project's *root* directory to `--optdir`. This can wreck your working directory or project if you don't understand how it works or aren't careful.
 
-## NOTE
-Ideally, the user's Bash version should be above 4.4+, though blsys doesn't reject lower versions and still tries to maintain compatibility—though minor quirks in certain behaviors/flows are possible. <br>
-As for macOS/Darwin, I don't really know much about that; blsys only targets Linux and Android and is confirmed to work there, since I also use it as the build system for my own apps.
+<!--remove if todo clear-->
+Right now, all the modules are tailored to the developer's own project workflow and are clearly not a good fit for other people's projects. <br>
+That's why BLSYS is being developed so it can *fetch* modules straight from the internet, so you can make a dedicated repo to hold your own modules.
 
-## --codegen
-`--codegen` is where it all starts. <br>
-Writing its full documentation here would be way too long. <br>
-You can open <code>https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/CATEGORY/NAME.md</code>. <br>
-For example: [format/argsfmt](https://raw.githubusercontent.com/SenzdettaCore/blsys/main/module/codegen/scripts/format/argsfmt.md). <br>
-If that's too much trouble, you can open `module/codegen/scripts/` directly in this repo and browse the `.md` files.
+* **TODO:** Make `--codegen` able to *fetch* modules from the internet.
+
+<!--remove if todo clear-->
+
+
+<!--replace with if todo clear
+All of BLSYS's built-in modules are tailored to the developer's own project workflow and won't always fit other people's projects. <br>
+So it's highly recommended to use a custom `import` pointing to your own code:
+```bash
+import '(
+    netmod|https://raw.githubusercontent.com/YOU/REPO/blsyscode/my_automove_app.sh
+    # or
+    xmod|/absolute/to/your/blsyscode/my_automove_app.sh
+)'
+```
+
+##### Extra Info About `import`
+`import` can be written explicitly in the following formats:
+```bash
+import '(
+    # Implicitly grabs a built-in module
+    module/function
+
+    # Explicitly grabs a built-in module
+    imod|module/function
+
+    # Grab from the internet / direct file URL
+    netmod|https://domain.com/direct/function.sh
+
+    # Grab from an absolute path (local / disk)
+    xmod|/to/my/module/function.sh
+)'
+```
+
+You can open the `module/codegen/docs/` directory to read the full documentation for each built-in module.
+-->
+
+
+---
+
+### 2. As a User (Installing an App That Uses BLSYS)
+If you just want to install an app that already uses BLSYS, no complicated setup needed, just run:
+```bash
+git clone https://github.com/dev/repo.git
+bash repo/install.sh # <extra options if available...>
+```
+
+BLSYS will install itself automatically if it's not there yet, and the app setup will run on its own. Basically: **just use it / ready to go**.
+
+## Extra Info
+* **Bash version:** BLSYS doesn't flat-out reject Bash versions `<= 4.4`, but it's strongly recommended to use something newer than that.
