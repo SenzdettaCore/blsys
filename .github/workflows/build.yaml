@@ -81,7 +81,7 @@ jobs:
             goarm: ""
             tag: i686
             cgo: "1"
-            cc: "i868-linux-android24-clang"
+            cc: "i686-linux-android24-clang"
 
           - os: android
             arch: arm
