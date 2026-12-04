@@ -10,7 +10,7 @@ env:
   GO_PROJECT: .
   EXTRA_GO_BUILD_FLAGS: "" # example: '-tags sqlite_omit_load_extension'
   EXTRA_LDFLAGS: "" # example: '-X main.version=dev'
-  EXTRA_CGO_CFLAGS: "" # example: '-I /usr/include/custom'
+  EXTRA_CGO_CFLAGS: "" # example: '-I/usr/include/custom'
   EXTRA_CGO_LDFLAGS: "" # example: '-lm'
 
 jobs:
@@ -81,7 +81,7 @@ jobs:
             goarm: ""
             tag: i686
             cgo: "1"
-            cc: "i686-linux-android24-clang"
+            cc: "i868-linux-android24-clang"
 
           - os: android
             arch: arm
@@ -126,7 +126,7 @@ jobs:
           RAW_NAME="${REPO_NAME:-$(basename "${PWD}")}"
           BIN_NAME=$(printf '%s' "${RAW_NAME}" | tr '[:upper:]' '[:lower:]')
 
-          OUT_DIR="${GITHUB_WORKSPACE}/.artifact/prebuild"
+          OUT_DIR="${GITHUB_WORKSPACE}/release-assets"
           OUT_FILE="${OUT_DIR}/${BIN_NAME}-${TARGET_TAG}"
 
           LDFLAGS='-s -w'
@@ -151,7 +151,7 @@ jobs:
 
           RAW_NAME="${REPO_NAME:-$(basename "${PWD}")}"
           BIN_NAME=$(printf '%s' "${RAW_NAME}" | tr '[:upper:]' '[:lower:]')
-          echo -e "ARTIFACT_FILE=.artifact/prebuild/${BIN_NAME}-${TARGET_TAG}" >> "${GITHUB_ENV}"
+          echo "ARTIFACT_FILE=release-assets/${BIN_NAME}-${TARGET_TAG}" >> "${GITHUB_ENV}"
 
       - name: Upload artifact file
         uses: actions/upload-artifact@v4
@@ -168,21 +168,23 @@ jobs:
       contents: write
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
-          path: .artifact_tmp/
+          path: downloaded_artifacts/
 
-      - name: Collect binaries into .artifact/prebuild
+      - name: Collect binaries into release-assets
         run: |
           set -euo pipefail
 
-          rm -rf .artifact/prebuild
-          mkdir -p .artifact/prebuild
-
-          find .artifact_tmp -type f -exec mv -f {} .artifact/prebuild/ \;
-          rm -rf .artifact_tmp
-          ls -lh .artifact/prebuild/
+          rm -rf release-assets
+          mkdir -p release-assets
+          find downloaded_artifacts -type f -exec mv -f {} release-assets/ \;
+          rm -rf downloaded_artifacts
+          ls -lh release-assets/
 
       - name: Reset and publish latest release with gh
         env:
@@ -191,8 +193,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest .artifact/prebuild/* \
+          gh release delete latest --yes || true
+          git push origin --delete latest || true
+
+          gh release create latest release-assets/* \
             --title "Latest Build (${COMMIT_SHA:0:7})" \
             --notes "Automated prebuilt binaries for commit \`${COMMIT_SHA}\`." \
             --latest
+
+          rm -rf release-assets
