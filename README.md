@@ -136,7 +136,8 @@ git clone https://github.com/dev/repo.git
 bash repo/install.sh # <extra options if available...>
 ```
 
-BLSYS will install itself automatically if it's not there yet, and the app setup will run on its own. Basically: **just use it / ready to go**.
+BLSYS will install itself automatically if it's not there yet, and the app setup will run on its own. <br>
+Basically: **just use it / ready to go**.
 
 ## Extra Info
 * **Bash version:** BLSYS doesn't flat-out reject Bash versions `<= 4.4`, but it's strongly recommended to use something newer than that.
