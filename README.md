@@ -52,41 +52,6 @@ touch .blsys/install.sh # where you write how to build your app
 touch .blsys/uninstall.sh # where you write how to remove your app
 ```
 
-Or with [gitflow](https://github.com/SenzdettaCore/gitflow). <br>
-To set it up:
-```bash
-cd to/me/project
-mkdir -p .action
-touch .action/checkout.gpc
-# populate checkout.gpc with this to fetch install.sh and uninstall.sh via gitflow
-cat >> .action/checkout.gpc << 'EOF'
-checkout: {
-    'ruby/blsys' -> 'blsys.rb'
-}
-EOF
-# NOTE: requires ruby to be installed.
-```
-
-Then run:
-```bash
-# make sure the 'project' repo is inside to/you/project, and make sure it is loaded by gitflow.
-
-gitflow --init to/me/
-gitflow --runaction to/me/
-```
-
-However, that requires `to/me/project/.gprofile.txt`, `to/me/.gpconfig/`, and add `to/me/.gpignore.txt` if you want to ignore a certain repo. <br>
-So this approach is better suited if you also use the gitflow ecosystem.
-
-## Pros vs Cons
-### Manual (curl)
-Pro: The manual approach via curl is fairly easy and doesn't require specific tools like gitflow. <br>
-Con: `install.sh` and `uninstall.sh` are not automatically updated.
-
-### GitFlow (ruby action)
-Pro: `install.sh` and `uninstall.sh` will be automatically updated on push or via `--runaction`. <br>
-Con: Requires Ruby and gitflow to be installed.
-
 ## Info
 The `.blsys/install.sh` and `.blsys/uninstall.sh` files must be functions. <br>
 These functions will be automatically called by `install.sh` and `uninstall.sh` at the root of the project (from running the curl commands earlier). <br>
