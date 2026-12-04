@@ -151,7 +151,7 @@ jobs:
 
           RAW_NAME="${REPO_NAME:-$(basename "${PWD}")}"
           BIN_NAME=$(printf '%s' "${RAW_NAME}" | tr '[:upper:]' '[:lower:]')
-          echo "ARTIFACT_FILE=release-assets/${BIN_NAME}-${TARGET_TAG}" >> "${GITHUB_ENV}"
+          echo -e "ARTIFACT_FILE=release-assets/${BIN_NAME}-${TARGET_TAG}" >> "${GITHUB_ENV}"
 
       - name: Upload artifact file
         uses: actions/upload-artifact@v4
@@ -182,7 +182,9 @@ jobs:
 
           rm -rf release-assets
           mkdir -p release-assets
+
           find downloaded_artifacts -type f -exec mv -f {} release-assets/ \;
+
           rm -rf downloaded_artifacts
           ls -lh release-assets/
 
@@ -193,11 +195,16 @@ jobs:
         run: |
           set -euo pipefail
 
+          (
+            cd release-assets
+            sha256sum * > sha256sums.txt
+          )
+
           gh release delete latest --yes || true
           git push origin --delete latest || true
 
           gh release create latest release-assets/* \
-            --title "Latest Build (${COMMIT_SHA:0:7})" \
+            --title "latest" \
             --notes "Automated prebuilt binaries for commit \`${COMMIT_SHA}\`." \
             --latest
 
