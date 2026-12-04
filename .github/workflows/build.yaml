@@ -204,7 +204,7 @@ jobs:
           git push origin --delete latest || true
 
           gh release create latest release-assets/* \
-            --title "latest" \
+            --title "Latest" \
             --notes "Automated prebuilt binaries for commit \`${COMMIT_SHA}\`." \
             --latest
 
