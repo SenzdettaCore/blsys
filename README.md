@@ -143,7 +143,7 @@ function blsys::uninstall() {
 For examples of `.blsys/install.sh` and `.blsys/uninstall.sh`, you can check out the repos at [github.com/Senzdetta/](https://github.com/Senzdetta/).
 
 ## NOTE
-Ideally, the user's Bash version should be above 4.x, though blsys doesn't reject lower versions and still tries to maintain compatibility—though minor quirks in certain behaviors/flows are possible. <br>
+Ideally, the user's Bash version should be above 4.4+, though blsys doesn't reject lower versions and still tries to maintain compatibility—though minor quirks in certain behaviors/flows are possible. <br>
 As for macOS/Darwin, I don't really know much about that; blsys only targets Linux and Android and is confirmed to work there, since I also use it as the build system for my own apps.
 
 ## --codegen
