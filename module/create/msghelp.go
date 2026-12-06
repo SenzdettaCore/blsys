@@ -29,8 +29,8 @@ func Msghelp(showinfo, example bool) {
         fmt.Printf(
             "%s└── %sexample:%s\n" +
             "   %s› %s--create %s--type file --target myfile.txt%s\n" +
-            "   %s› %s--create %s--create file --target myfile.txt --mode 0644%s\n" +
-            "   %s› %s--create %s--create dir --target mydir --mode 0755 --force%s\n",
+            "   %s› %s--create %s--type file --target myfile.txt --mode 0644%s\n" +
+            "   %s› %s--create %s--type dir --target mydir --mode 0755 --force%s\n",
             color.DG, color.WW, color.N,
             color.DG, color.GG, color.CC, color.N,
             color.DG, color.GG, color.CC, color.N,

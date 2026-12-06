@@ -9,7 +9,7 @@ import (
 
 func Msghelp(showinfo, example bool) {
     fmt.Printf(
-        "%s* %s--codegen %s<<typemod>:module|--list> [--noext]%s\n",
+        "%s* %s--codegen %s<[<typemod>:]module|--list> [--noext]%s\n",
         color.DG, color.GG, color.CC, color.N,
     )
 
