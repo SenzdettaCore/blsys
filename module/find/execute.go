@@ -5,6 +5,8 @@ package find
 import (
     "fmt"
     "os"
+    "regexp"
+    "strconv"
     "strings"
     "io/fs"
     "path/filepath"
@@ -17,7 +19,9 @@ func Execute(args []string) {
         searchPath string
         targetType string = "all"
         containsPattern string
+        regexPattern string
         onlyBasename bool
+        maxDepth int = -1
     )
 
     for i := 0; i < len(args); i++ {
@@ -36,6 +40,47 @@ func Execute(args []string) {
                 if i+1 < len(args) {
                     containsPattern = args[i+1]
                     i++
+                } else {
+                    utils.Error(
+                        fmt.Errorf(
+                            "--contains requires a pattern argument",
+                        ),
+                    )
+                    return
+                }
+            case "--regex":
+                if i+1 < len(args) {
+                    regexPattern = args[i+1]
+                    i++
+                } else {
+                    utils.Error(
+                        fmt.Errorf(
+                            "--regex requires a pattern argument",
+                        ),
+                    )
+                    return
+                }
+            case "--maxdepth":
+                if i+1 < len(args) {
+                    val, err := strconv.Atoi(args[i+1])
+                    if err != nil || val < 0 {
+                        utils.Error(
+                            fmt.Errorf(
+                                "invalid --maxdepth value %q, must be a non-negative integer",
+                                args[i+1],
+                            ),
+                        )
+                        return
+                    }
+                    maxDepth = val
+                    i++
+                } else {
+                    utils.Error(
+                        fmt.Errorf(
+                            "--maxdepth requires a numeric argument",
+                        ),
+                    )
+                    return
                 }
             case "--basename":
                 onlyBasename = true
@@ -53,17 +98,66 @@ func Execute(args []string) {
         os.Exit(1)
     }
 
+    if containsPattern != "" && regexPattern != "" {
+        utils.Error(
+            fmt.Errorf(
+                "--contains and --regex cannot be used together",
+            ),
+        )
+        return
+    }
+
+    var compiledRegex *regexp.Regexp
+    if regexPattern != "" {
+        re, err := regexp.Compile(regexPattern)
+        if err != nil {
+            utils.Error(
+                fmt.Errorf(
+                    "invalid --regex pattern %q (%w)",
+                    regexPattern,
+                    err,
+                ),
+            )
+            return
+        }
+        compiledRegex = re
+    }
+
+    cleanRoot := filepath.Clean(searchPath)
+
     err := filepath.WalkDir(
-        searchPath, func(
+        cleanRoot, func(
             path string,
             d fs.DirEntry,
             err error,
         ) error {
             if err != nil {
+                if d != nil && d.IsDir() {
+                    return fs.SkipDir
+                }
                 return nil
             }
 
-            if path == searchPath {
+            if path == cleanRoot {
+                return nil
+            }
+
+            relPath, err := filepath.Rel(cleanRoot, path)
+            if err != nil {
+                return nil
+            }
+
+            depth := len(
+                strings.Split(
+                    relPath,
+                    string(filepath.Separator),
+                ),
+            )
+
+            if maxDepth >= 0 && depth > maxDepth {
+                if d.IsDir() {
+                    return fs.SkipDir
+                }
                 return nil
             }
 
@@ -106,6 +200,15 @@ func Execute(args []string) {
                 matchedFull, _ := filepath.Match(
                     containsPattern, path,
                 )
+
+                if !matchedBase && !matchedFull {
+                    return nil
+                }
+            }
+
+            if compiledRegex != nil {
+                matchedBase := compiledRegex.MatchString(d.Name())
+                matchedFull := compiledRegex.MatchString(path)
 
                 if !matchedBase && !matchedFull {
                     return nil

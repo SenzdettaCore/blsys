@@ -25,6 +25,9 @@ import (
     "github.com/SenzdettaCore/blsys/module/optdir"
     "github.com/SenzdettaCore/blsys/module/install"
     "github.com/SenzdettaCore/blsys/module/fhttp"
+    "github.com/SenzdettaCore/blsys/module/cat"
+    "github.com/SenzdettaCore/blsys/module/regex"
+    "github.com/SenzdettaCore/blsys/module/arch"
 )
 
 type CommandFunc func(
@@ -59,6 +62,9 @@ func main() {
         "--optdir": optdir.Execute,
         "--install": install.Execute,
         "--fhttp": fhttp.Execute,
+        "--cat": cat.Execute,
+        "--regex": regex.Execute,
+        "--arch": arch.Execute,
     }
 
     cmdKey := args[0]

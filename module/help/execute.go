@@ -26,6 +26,9 @@ import (
     "github.com/SenzdettaCore/blsys/module/optdir"
     "github.com/SenzdettaCore/blsys/module/install"
     "github.com/SenzdettaCore/blsys/module/fhttp"
+    "github.com/SenzdettaCore/blsys/module/cat"
+    "github.com/SenzdettaCore/blsys/module/regex"
+    "github.com/SenzdettaCore/blsys/module/arch"
 )
 
 func Execute(args []string) {
@@ -98,6 +101,9 @@ func Execute(args []string) {
     optdir.Msghelp(showinfo, example)
     install.Msghelp(showinfo, example)
     fhttp.Msghelp(showinfo, example)
+    cat.Msghelp(showinfo, example)
+    regex.Msghelp(showinfo, example)
+    arch.Msghelp(showinfo, example)
 
     fmt.Println()
     fmt.Printf(
