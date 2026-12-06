@@ -117,7 +117,7 @@ import '(
 You can open the `.docs/codegen/` directory to read the full documentation for each built-in module.
 
 And lastly, fill in `manifest.meta` with syntax like this (example):
-```drl
+```meta
 # comment
 // comment
 
