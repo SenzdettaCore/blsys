@@ -71,14 +71,14 @@ As a *developer*, you only need to worry about the files inside `.blsys/*`. No n
 When using `--codegen` or importing modules like this:
 ```bash
 import '(
-    universe
+    imod:universe
 )'
 ```
 
 There's one pretty dangerous module you should watch out for: **`app/automove_app`**:
 ```bash
 import '(
-    app/automove_app
+    imod:app/automove_app
 )'
 
 app::automove_app # Understand the flow and its impact before running this
@@ -114,10 +114,10 @@ import '(
 )'
 ```
 
-You can open the `module/codegen/docs/` directory to read the full documentation for each built-in module.
+You can open the `.docs/codegen/` directory to read the full documentation for each built-in module.
 
 And lastly, fill in `manifest.meta` with syntax like this (example):
-```drools
+```drl
 # comment
 // comment
 
