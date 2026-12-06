@@ -24,6 +24,7 @@ import (
     "github.com/SenzdettaCore/blsys/module/runcmd"
     "github.com/SenzdettaCore/blsys/module/optdir"
     "github.com/SenzdettaCore/blsys/module/install"
+    "github.com/SenzdettaCore/blsys/module/fhttp"
 )
 
 type CommandFunc func(
@@ -57,6 +58,7 @@ func main() {
         "--runcmd": runcmd.Execute,
         "--optdir": optdir.Execute,
         "--install": install.Execute,
+        "--fhttp": fhttp.Execute,
     }
 
     cmdKey := args[0]

@@ -15,6 +15,7 @@ func Execute(args []string) {
     var (
         targetPath string
         rttStr string
+        basename bool
     )
 
     for i := 0; i < len(args); i++ {
@@ -26,12 +27,14 @@ func Execute(args []string) {
                 }
                 rttStr = args[i+1]
                 i++
+            case "--basename":
+                basename = true
             default:
-                if (len(args[i]) > 0 &&
-                    args[i][0] != '-' &&
-                    targetPath == "") {
-                        targetPath = args[i]
-                } else if args[i][0] == '-' {
+                if len(
+                    args[i],
+                ) > 0 && args[i][0] != '-' && targetPath == "" {
+                    targetPath = args[i]
+                } else if len(args[i]) > 0 && args[i][0] == '-' {
                     invinput.InvalidOption(
                         fmt.Sprintf(
                             "--lookpath %s",
@@ -93,7 +96,12 @@ func Execute(args []string) {
         currentDir = filepath.Dir(currentDir)
     }
 
-    fmt.Print(currentDir)
+    output := currentDir
+    if basename {
+        output = filepath.Base(currentDir)
+    }
+
+    fmt.Print(output)
 }
 
 // Copyright (c) 2026 Senzdetta

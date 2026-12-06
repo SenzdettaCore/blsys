@@ -4,7 +4,7 @@ color_N='\x1b[0m'
 
 color_R='\x1b[1;31m'
 color_G='\x1b[1;32m'
-color_Y='\1xb[1;33m'
+color_Y='\x1b[1;33m'
 color_B='\x1b[1;34m'
 color_P='\x1b[1;35m'
 color_C='\x1b[1;36m'

@@ -49,7 +49,10 @@ func listEmbeddedScripts() {
     }
 
     for _, s := range scripts {
-        fmt.Println(s)
+        fmt.Printf(
+            "%s\n",
+            s,
+        )
     }
 }
 

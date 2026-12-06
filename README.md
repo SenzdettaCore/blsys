@@ -45,6 +45,7 @@ curl -sfL 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/un
 mkdir -p .blsys
 touch .blsys/install.sh
 touch .blsys/uninstall.sh
+touch manifest.meta
 ```
 
 Next, put your app's install/build logic in `.blsys/install.sh`:
@@ -85,23 +86,13 @@ app::automove_app # Understand the flow and its impact before running this
 
 > **Heads up:** Running `app::automove_app` will **move** (*move*, not copy) your project's *root* directory to `--optdir`. This can wreck your working directory or project if you don't understand how it works or aren't careful.
 
-<!--remove if todo clear-->
-Right now, all the modules are tailored to the developer's own project workflow and are clearly not a good fit for other people's projects. <br>
-That's why BLSYS is being developed so it can *fetch* modules straight from the internet, so you can make a dedicated repo to hold your own modules.
-
-* **TODO:** Make `--codegen` able to *fetch* modules from the internet.
-
-<!--remove if todo clear-->
-
-
-<!--replace with if todo clear
 All of BLSYS's built-in modules are tailored to the developer's own project workflow and won't always fit other people's projects. <br>
 So it's highly recommended to use a custom `import` pointing to your own code:
 ```bash
 import '(
-    netmod|https://raw.githubusercontent.com/YOU/REPO/blsyscode/my_automove_app.sh
+    xmod:/absolute/to/your/blsyscode/my_automove_app
     # or
-    xmod|/absolute/to/your/blsyscode/my_automove_app.sh
+    netmod:raw.githubusercontent.com/YOU/REPO/blsyscode/my_automove_app
 )'
 ```
 
@@ -110,22 +101,50 @@ import '(
 ```bash
 import '(
     # Implicitly grabs a built-in module
-    module/function
+    module/example
 
     # Explicitly grabs a built-in module
-    imod|module/function
-
-    # Grab from the internet / direct file URL
-    netmod|https://domain.com/direct/function.sh
+    imod:module/example
 
     # Grab from an absolute path (local / disk)
-    xmod|/to/my/module/function.sh
+    xmod:/absolute/to/my/module/example
+
+    # Grab from the internet / direct file URL
+    netmod:domain.com/direct/example
 )'
 ```
 
 You can open the `module/codegen/docs/` directory to read the full documentation for each built-in module.
--->
 
+And lastly, fill in `manifest.meta` with syntax like this (example):
+```drools
+# comment
+// comment
+
+appname: "your_apps_name_lower"
+appsource: "your_apps_entry"
+// retrieve with, 'config::getmanifest appname'
+
+platform: [
+    "supported_platform",
+    "other_supported_platform",
+]
+// 'platform' is read automatically, no need to fetch it manually
+
+group iargs: {
+    // optional install.sh flag example
+    // cflags: "-O3 -flto -s"
+    // retrieve with, 'config::getmanifest iargs.cflags'
+}
+
+group uargs: {
+    // optional uninstall.sh flag example
+    // rmbinary: "/usr/bin/rm"
+    // retrieve with, 'config::getmanifest uargs.rmbinary'
+}
+```
+
+Or if you're unsure about using `config::getmanifest` (a built-in module), you can use `blsys --manifest manifest.meta --key [<group>].<key>`.
 
 ---
 
