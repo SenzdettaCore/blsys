@@ -61,7 +61,7 @@ func Execute(args []string) {
     version := "v0.1"
     fmt.Printf(
         "%s[ %sBLSYS %s%s %s]%s\n" +
-        "%s[ %sSenzdetta Build System & Scripting Utility %s]%s\n" +
+        "%s[ %sSenzdetta Installer Framework & Scripting Utility %s]%s\n" +
         "%s[ %sDeveloped by %s@Senzdetta %s(%sgithub.com/Senzdetta%s) ]%s\n" +
         "%s[ %sPublished at %sgithub.com/SenzdettaCore/blsys %s]%s\n" +
         "%s[ %sLicensed under %sApache 2.0 %s]%s\n",

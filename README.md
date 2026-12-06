@@ -30,7 +30,7 @@ bash -ci '
 bash -ci '
     sd=""
     [[ "${EUID}" -ne 0 ]] && sd="sudo"
-    GOBIN="${PREFIX:-/usr}/bin" ${sd} go install https://github.com/SenzdettaCore/blsys@latest
+    GOBIN="${PREFIX:-/usr}/bin" ${sd} go install github.com/SenzdettaCore/blsys@latest
 '
 
 # Validate the installation
@@ -128,6 +128,9 @@ appsource: "your_apps_entry"
 platform: [
     "supported_platform",
     "other_supported_platform",
+    # example:
+    # "linux",
+    # "android",
 ]
 # 'platform' is read automatically, no need to fetch it manually
 
@@ -144,7 +147,7 @@ group uargs: {
 }
 ```
 
-Or if you're unsure about using `config::getmanifest` (a built-in module), you can use `blsys --manifest manifest.meta --key [<group>].<key>`.
+Or if you're unsure about using `config::getmanifest` (a built-in module), you can use `blsys --manifest manifest.meta --get [<group>].<key>`.
 
 ---
 
