@@ -123,24 +123,24 @@ And lastly, fill in `manifest.meta` with syntax like this (example):
 
 appname: "your_apps_name_lower"
 appsource: "your_apps_entry"
-// retrieve with, 'config::getmanifest appname'
+# retrieve with, 'config::getmanifest appname'
 
 platform: [
     "supported_platform",
     "other_supported_platform",
 ]
-// 'platform' is read automatically, no need to fetch it manually
+# 'platform' is read automatically, no need to fetch it manually
 
 group iargs: {
-    // optional install.sh flag example
-    // cflags: "-O3 -flto -s"
-    // retrieve with, 'config::getmanifest iargs.cflags'
+    # optional install.sh flag example
+    # cflags: "-O3 -flto -s"
+    # retrieve with, 'config::getmanifest iargs.cflags'
 }
 
 group uargs: {
-    // optional uninstall.sh flag example
-    // rmbinary: "/usr/bin/rm"
-    // retrieve with, 'config::getmanifest uargs.rmbinary'
+    # optional uninstall.sh flag example
+    # rmbinary: "/usr/bin/rm"
+    # retrieve with, 'config::getmanifest uargs.rmbinary'
 }
 ```
 
