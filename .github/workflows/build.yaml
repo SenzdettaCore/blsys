@@ -124,20 +124,22 @@ jobs:
         run: |
           set -euo pipefail
 
-          sudo dpkg --add-architecture i386
           sudo apt-get update
           sudo apt-get install -y \
             clang \
-            lld \
+            lld
+
+          sudo apt-get install -y \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
+            gcc-arm-linux-gnueabihf libc6-dev-armhf-cross \
+            gcc-riscv64-linux-gnu libc6-dev-riscv64-cross
+
+          sudo dpkg --add-architecture i386
+
+          sudo apt-get update
+          sudo apt-get install -y \
             libc6-dev-i386 \
-            linux-libc-dev:i386 \
-            gcc-multilib \
-            gcc-aarch64-linux-gnu \
-            libc6-dev-arm64-cross \
-            gcc-arm-linux-gnueabihf \
-            libc6-dev-armhf-cross \
-            gcc-riscv64-linux-gnu \
-            libc6-dev-riscv64-cross
+            gcc-multilib
 
       - name: Build embedded C binary
         env:
