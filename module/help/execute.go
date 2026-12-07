@@ -29,6 +29,7 @@ import (
     "github.com/SenzdettaCore/blsys/module/cat"
     "github.com/SenzdettaCore/blsys/module/regex"
     "github.com/SenzdettaCore/blsys/module/arch"
+    "github.com/SenzdettaCore/blsys/module/editor"
 )
 
 func Execute(args []string) {
@@ -104,6 +105,7 @@ func Execute(args []string) {
     cat.Msghelp(showinfo, example)
     regex.Msghelp(showinfo, example)
     arch.Msghelp(showinfo, example)
+    editor.Msghelp(showinfo, example)
 
     fmt.Println()
     fmt.Printf(
