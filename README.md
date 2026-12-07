@@ -33,8 +33,9 @@ bash -ci '
     git clone "https://github.com/SenzdettaCore/blsys"
     ${sd} bash blsys/install.sh
 '
+
+# optional:
 # rm -rfv blsys
-'
 
 # Validate the installation
 blsys --help
@@ -176,3 +177,14 @@ Basically: **just use it / ready to go**.
 
 ## Extra Info
 * **Bash version:** BLSYS doesn't flat-out reject Bash versions `<= 4.4`, but it's strongly recommended to use something newer than that.
+
+---
+
+## Credits
+### Kilo Editor
+- Feature: `--editor <namefile>`
+- Source Code: `module/editor/kilo`
+- Creator: [`antirez/kilo`](https://github.com/antirez/kilo)
+- Readme: [`README.md`](module/editor/kilo/README.md)
+- License: [`LICENSE (BSD-2-Clause)`](module/editor/kilo/LICENSE)
+- Modified Info: [`modified_info.md`](module/editor/kilo/modified_info.md)

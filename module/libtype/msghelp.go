@@ -1,6 +1,6 @@
 // https://github.com/SenzdettaCore/blsys
 
-package help
+package libtype
 
 import (
     "fmt"
@@ -9,7 +9,7 @@ import (
 
 func Msghelp(showinfo, example bool) {
     fmt.Printf(
-        "%s* %s--help %s[--example] [--showinfo]%s\n",
+        "%s* %s--libtype %s[--osrelease]%s\n",
         color.DG, color.GG, color.CC, color.N,
     )
 
@@ -20,20 +20,18 @@ func Msghelp(showinfo, example bool) {
         }
 
         fmt.Printf(
-            "%s%s %sshow help menu and usage example\n",
-            color.DG, sym, color.WW,
+            "%s%s %sdetect runtime library type or /etc/os-release%s\n",
+            color.DG, sym, color.WW, color.N,
         )
     }
 
     if example {
         fmt.Printf(
             "%s└── %sexample:%s\n" +
-            "   %s› %s--help%s\n" +
-            "   %s› %s--help %s--example%s\n" +
-            "   %s› %s--help %s--showinfo --example%s\n",
+            "   %s› %s--libtype%s\n" +
+            "   %s› %s--libtype %s--osrelease%s\n",
             color.DG, color.WW, color.N,
             color.DG, color.GG, color.N,
-            color.DG, color.GG, color.CC, color.N,
             color.DG, color.GG, color.CC, color.N,
         )
     }
