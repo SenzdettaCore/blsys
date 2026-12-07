@@ -109,15 +109,24 @@ jobs:
         if: ${{ matrix.os == 'linux' }}
         run: |
           set -euo pipefail
+          export DEBIAN_FRONTEND='noninteractive'
+
+          sudo apt-get update 
+          sudo apt-get install -y \
+            clang \
+            lld
+
+          sudo apt-get install -y \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
+            gcc-arm-linux-gnueabihf libc6-dev-armhf-cross \
+            gcc-riscv64-linux-gnu libc6-dev-riscv64-cross
+
+          sudo dpkg --add-architecture i386
 
           sudo apt-get update
           sudo apt-get install -y \
-            clang \
-            lld \
-            gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
-            gcc-arm-linux-gnueabihf libc6-dev-armhf-cross \
-            gcc-riscv64-linux-gnu libc6-dev-riscv64-cross \
             libc6-dev-i386 \
+            linux-libc-dev:i386 \
             gcc-multilib
 
       - name: Build embedded C binary
