@@ -28,6 +28,7 @@ import (
     "github.com/SenzdettaCore/blsys/module/cat"
     "github.com/SenzdettaCore/blsys/module/regex"
     "github.com/SenzdettaCore/blsys/module/arch"
+    "github.com/SenzdettaCore/blsys/module/editor"
 )
 
 type CommandFunc func(
@@ -65,6 +66,7 @@ func main() {
         "--cat": cat.Execute,
         "--regex": regex.Execute,
         "--arch": arch.Execute,
+        "--editor": editor.Execute,
     }
 
     cmdKey := args[0]

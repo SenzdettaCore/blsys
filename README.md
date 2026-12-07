@@ -21,16 +21,19 @@ Run one of the methods below:
 # Via prebuilt release
 bash -ci '
     sd=""
-    [[ "${EUID}" -ne 0 ]] && sd="sudo"
+    [[ "${EUID}" -ne 0 && ! -d "/storage/emulated/0/Android/data" ]] && sd="sudo"
     ${sd} curl -sfL "https://github.com/SenzdettaCore/blsys/releases/download/latest/blsys-$(uname -o | tr "[:upper:]" "[:lower:]" | cut -d/ -f2-)-$(uname -m | tr "[:upper:]" "[:lower:]")" -o "${PREFIX:-/usr}/bin/blsys"
     ${sd} chmod 0755 "${PREFIX:-/usr}/bin/blsys"
 '
 
-# Via compile from source
+# Via manual build
 bash -ci '
     sd=""
-    [[ "${EUID}" -ne 0 ]] && sd="sudo"
-    GOBIN="${PREFIX:-/usr}/bin" ${sd} go install github.com/SenzdettaCore/blsys@latest
+    [[ "${EUID}" -ne 0 && ! -d "/storage/emulated/0/Android/data" ]] && sd="sudo"
+    git clone "https://github.com/SenzdettaCore/blsys"
+    ${sd} bash blsys/install.sh
+'
+# rm -rfv blsys
 '
 
 # Validate the installation
@@ -51,6 +54,11 @@ touch manifest.meta
 Next, put your app's install/build logic in `.blsys/install.sh`:
 ```bash
 function blsys::install() {
+    # available symbols:
+        # import (function)
+        # $__root__ (variable)
+        # $manifest (variable)
+
     # Your install logic goes here
 }; readonly -f blsys::install
 ```
@@ -58,6 +66,11 @@ function blsys::install() {
 And put your app's removal logic in `.blsys/uninstall.sh`:
 ```bash
 function blsys::uninstall() {
+    # available symbols:
+        # import (function)
+        # $__root__ (variable)
+        # $manifest (variable)
+
     # Your uninstall logic goes here
 }; readonly -f blsys::uninstall
 ```

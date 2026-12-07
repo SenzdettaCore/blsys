@@ -3,8 +3,8 @@
 package install
 
 import (
-    "strings"
     "fmt"
+    "strings"
     "path/filepath"
     "github.com/SenzdettaCore/blsys/utils/color"
 )
@@ -29,7 +29,6 @@ func parseAndExecuteItem(
     }
 
     processedPkg := ""
-
     if strings.Contains(input, "::") {
         parts := strings.Split(input, "::")
         allowSkip := false
@@ -45,42 +44,9 @@ func parseAndExecuteItem(
                 continue
             }
 
-            matches := BackendMacroRegex.FindStringSubmatch(part)
-            currentBackend := defaultBackend
-            pkgTarget := part
-
-            if len(matches) == 3 {
-                backendAlias := matches[1]
-                pkgTarget = strings.TrimSpace(matches[2])
-
-                if registeredCmd, exists := BackendRegistry[
-                    backendAlias,
-                ]; exists {
-                    currentBackend = registeredCmd
-                }
-            }
-
-            fmt.Printf(
-                "%s-> %sTry: %s%s%s",
-                color.DG, color.N, color.GG, pkgTarget, color.N,
-            )
-
-            exitCode := executeBackend(
-                pkgTarget, currentBackend,
-            )
-
-            if exitCode == 0 {
-                fmt.Printf(
-                    " %s- %sexit: %s0%s\n",
-                    color.DG, color.N, color.GG, color.N,
-                )
-                processedPkg = pkgTarget
+            if pkg, ok := installPart(part, defaultBackend); ok {
+                processedPkg = pkg
                 break
-            } else {
-                fmt.Printf(
-                    " %s- %serror: %s%d%s\n",
-                    color.DG, color.N, color.R, exitCode, color.N,
-                )
             }
         }
 
@@ -92,41 +58,8 @@ func parseAndExecuteItem(
             return 0
         }
     } else {
-        matches := BackendMacroRegex.FindStringSubmatch(input)
-        currentBackend := defaultBackend
-        pkgTarget := input
-
-        if len(matches) == 3 {
-            backendAlias := matches[1]
-            pkgTarget = strings.TrimSpace(matches[2])
-
-            if registeredCmd, exists := BackendRegistry[
-                backendAlias,
-            ]; exists {
-                currentBackend = registeredCmd
-            }
-        }
-
-        fmt.Printf(
-            "%s-> %sTry: %s%s%s",
-            color.DG, color.N, color.GG, pkgTarget, color.N,
-        )
-
-        exitCode := executeBackend(
-            pkgTarget, currentBackend,
-        )
-
-        if exitCode == 0 {
-            fmt.Printf(
-                " %s- %sexit: %s0%s\n",
-                color.DG, color.N, color.GG, color.N,
-            )
-            processedPkg = pkgTarget
-        } else {
-            fmt.Printf(
-                " %s- %serror: %s%d%s\n",
-                color.DG, color.N, color.R, exitCode, color.N,
-            )
+        if pkg, ok := installPart(input, defaultBackend); ok {
+            processedPkg = pkg
         }
     }
 
