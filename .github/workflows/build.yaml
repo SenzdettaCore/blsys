@@ -1,24 +1,10 @@
-name: Go Builder
+name: Blsys Builder
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
-
-env:
-  GO_PROJECT: .
-  EXTRA_GO_BUILD_FLAGS: ""
-  EXTRA_LDFLAGS: ""
-  EXTRA_CGO_CFLAGS: ""
-  EXTRA_CGO_LDFLAGS: ""
-  C_SRC_DIR: module/editor/kilo
-  C_SRC_FILE: kilo.c
-  C_OUT_FILE: module/editor/bin/kilo
-  EXTRA_C_SRC_FILE: ""
-  EXTRA_C_INCLUDE_PATH: ""
-  EXTRA_C_LIB: ""
-  EXTRA_PACKAGES: ""
 
 jobs:
   build:
@@ -127,17 +113,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             clang \
-            lld
-
-          sudo apt-get install -y \
+            lld \
             gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
             gcc-arm-linux-gnueabihf libc6-dev-armhf-cross \
-            gcc-riscv64-linux-gnu libc6-dev-riscv64-cross
-
-          sudo dpkg --add-architecture i386
-
-          sudo apt-get update
-          sudo apt-get install -y \
+            gcc-riscv64-linux-gnu libc6-dev-riscv64-cross \
             libc6-dev-i386 \
             gcc-multilib
 
@@ -157,24 +136,13 @@ jobs:
             CC_BIN="${CC_NAME}"
           fi
 
-          SRC_DIR="${GITHUB_WORKSPACE}/${C_SRC_DIR}"
-          SRC_FILE="${SRC_DIR}/${C_SRC_FILE}"
-          OUT_FILE="${GITHUB_WORKSPACE}/${C_OUT_FILE}"
+          SRC_DIR="${GITHUB_WORKSPACE}/module/editor/kilo"
+          SRC_FILE="${SRC_DIR}/kilo.c"
+          OUT_FILE="${GITHUB_WORKSPACE}/module/editor/bin/kilo"
 
           if [[ ! -f "${SRC_FILE}" ]]; then
             echo -e "Source file not found: ${SRC_FILE}"
             exit 1
-          fi
-
-          RESOLVED_EXTRA_SRCS=()
-          if [[ -n "${EXTRA_C_SRC_FILE}" ]]; then
-            for src in ${EXTRA_C_SRC_FILE}; do
-              if [[ "${src}" = /* ]]; then
-                RESOLVED_EXTRA_SRCS+=("${src}")
-              else
-                RESOLVED_EXTRA_SRCS+=("${SRC_DIR}/${src}")
-              fi
-            done
           fi
 
           mkdir -p "$(dirname "${OUT_FILE}")"
@@ -189,11 +157,8 @@ jobs:
             -flto \
             -s \
             -I "${SRC_DIR}" \
-            ${EXTRA_C_INCLUDE_PATH} \
             "${SRC_FILE}" \
-            "${RESOLVED_EXTRA_SRCS[@]}" \
-            -o "${OUT_FILE}" \
-            ${EXTRA_C_LIB}
+            -o "${OUT_FILE}"
 
           file "${OUT_FILE}" || true
           ls -lh "${OUT_FILE}"
@@ -216,9 +181,6 @@ jobs:
 
             export CC="${TOOLCHAIN}/${CC_NAME}"
             export CXX="${TOOLCHAIN}/${CC_NAME%clang}clang++"
-
-            [[ -n "${EXTRA_CGO_CFLAGS}" ]] && export CGO_CFLAGS="${EXTRA_CGO_CFLAGS}"
-            [[ -n "${EXTRA_CGO_LDFLAGS}" ]] && export CGO_LDFLAGS="${EXTRA_CGO_LDFLAGS}"
           fi
 
           RAW_NAME="${REPO_NAME:-$(basename "${PWD}")}"
@@ -227,18 +189,15 @@ jobs:
           OUT_DIR="${GITHUB_WORKSPACE}/release-assets"
           OUT_FILE="${OUT_DIR}/${BIN_NAME}-${TARGET_TAG}"
 
-          LDFLAGS='-s -w'
-          if [[ -n "${EXTRA_LDFLAGS}" ]]; then
-            LDFLAGS="${LDFLAGS} ${EXTRA_LDFLAGS}"
-          fi
-
           mkdir -p "${OUT_DIR}"
 
-          (
-            cd "${GO_PROJECT}"
-            go mod tidy
-            go build -buildvcs='false' -ldflags="${LDFLAGS}" -trimpath ${EXTRA_GO_BUILD_FLAGS} -o "${OUT_FILE}" .
-          )
+          go mod tidy
+          go build \
+            -buildvcs='false' \
+            -ldflags='-s -w' \
+            -trimpath \
+            -o "${OUT_FILE}" \
+            .
 
       - name: Prepare artifact path
         env:
