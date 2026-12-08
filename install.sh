@@ -53,7 +53,10 @@ if [[ ! -d '/data/data/com.termux' || ! -d '/storage/emulated/0/Android' ]]; the
     fi
 fi
 
-echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mmodule/editor/kilo/kilo.c \x1b[1;90m-> \x1b[0;32mmodule/editor/bin/kilo\x1b[0m"
+if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
+    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mmodule/editor/kilo/kilo.c \x1b[1;90m-> \x1b[0;32mmodule/editor/bin/kilo\x1b[0m"
+fi
+
 command clang \
     -fno-strict-overflow \
     -fno-delete-null-pointer-checks \
@@ -71,7 +74,10 @@ if [[ -f "${sysbin}/blsys" ]]; then
     command rm -f "${sysbin}/blsys"
 fi
 
-echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mblsys.go \x1b[1;90m-> \x1b[0;32m${sysbin}/blsys\x1b[0m"
+if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
+    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mblsys.go \x1b[1;90m-> \x1b[0;32m${sysbin}/blsys\x1b[0m"
+fi
+
 (
     cd "${__root__}"
     command go mod tidy
@@ -90,6 +96,8 @@ if [[ -f "${sysbin}/blsys" ]]; then
 fi
 
 if command -v blsys > /dev/null 2>&1; then
-    echo -e "\x1b[0;32m[+] \x1b[0mBlsys installed!"
+    if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
+        echo -e "\x1b[0;32m[+] \x1b[0mBlsys installed!"
+    fi
     exit 0
 fi
