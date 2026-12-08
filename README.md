@@ -128,7 +128,9 @@ import '(
 )'
 ```
 
-You can open the `.docs/codegen/` directory to read the full documentation for each built-in module.
+<!-- coming soon
+You can open the `module/codegen/docs/` directory or with `blsys --codegen <mod> --readdocs` to read the full documentation for each built-in module.
+-->
 
 And lastly, fill in `manifest.meta` with syntax like this (example):
 ```meta
