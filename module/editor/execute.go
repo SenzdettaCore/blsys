@@ -10,6 +10,7 @@ import (
     "syscall"
     "os/exec"
     "os/signal"
+    "path/filepath"
     "github.com/SenzdettaCore/blsys/utils"
     "github.com/SenzdettaCore/blsys/utils/invinput"
 )
@@ -33,6 +34,10 @@ func Execute(args []string) {
         once.Do(
             func() {
                 _ = os.RemoveAll(cleanupDir)
+                blsysDir := filepath.Join(os.TempDir(), "blsys")
+                if _, err := os.Stat(blsysDir); err == nil {
+                    _ = os.RemoveAll(blsysDir)
+                }
             },
         )
     }
