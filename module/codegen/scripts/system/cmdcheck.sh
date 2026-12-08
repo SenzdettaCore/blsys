@@ -8,7 +8,7 @@ function system::cmdcheck() {
         return 1
     fi
 
-    echo -e "\x1b[0;32m[+] \x1b[0m${cmd} installed!"
+    echo -e "\x1b[0;32m[+] \x1b[0m${cmd^} installed!"
     return 0
 }
 
