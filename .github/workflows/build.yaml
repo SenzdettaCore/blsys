@@ -105,7 +105,7 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Install cross-compile tools for Linux targets
+      - name: Install packages
         if: ${{ matrix.os == 'linux' }}
         run: |
           set -euo pipefail
@@ -129,7 +129,7 @@ jobs:
             linux-libc-dev:i386 \
             gcc-multilib
 
-      - name: Build embedded C binary
+      - name: Build kilo
         env:
           TARGET_OS: ${{ matrix.os }}
           CC_NAME: ${{ matrix.c_cc }}
@@ -172,7 +172,7 @@ jobs:
           file "${OUT_FILE}" || true
           ls -lh "${OUT_FILE}"
 
-      - name: Build binary
+      - name: Build project
         env:
           GOOS: ${{ matrix.os }}
           GOARCH: ${{ matrix.arch }}
@@ -254,7 +254,7 @@ jobs:
           rm -rf downloaded_artifacts
           ls -lh release-assets/
 
-      - name: Reset and publish latest release with gh
+      - name: Reset and publish latest release
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT_SHA: ${{ github.sha }}
