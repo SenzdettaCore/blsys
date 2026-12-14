@@ -4,63 +4,55 @@ package install
 
 import (
     "os"
-    "fmt"
-    "strings"
-    "bufio"
-    "github.com/SenzdettaCore/blsys/utils/color"
+    "os/exec"
 )
 
 func processInstallFile(filePath, binDir string) error {
-    file, err := os.Open(filePath)
+    _ = binDir
+
+    if err := os.Setenv(
+        "__depmod__",
+        "install",
+    ); err != nil {
+        return err
+    }
+
+    origBytes, err := os.ReadFile(filePath)
     if err != nil {
         return err
     }
-    defer file.Close()
 
-    var packageLines []string
-    scanner := bufio.NewScanner(file)
-    for scanner.Scan() {
-        line := strings.TrimSpace(scanner.Text())
-        if line == "" || strings.HasPrefix(
-            line, "#",
-        ) || strings.HasPrefix(
-            line, "//",
-        ) {
-            continue
+    origStr := string(origBytes)
+    newContent := injectInstallRuntime(origStr)
+
+    if origStr != newContent {
+        if err := os.WriteFile(
+            filePath,
+            []byte(newContent),
+            0755,
+        ); err != nil {
+            return err
         }
-
-        if strings.Contains(
-            line, "=",
-        ) && !strings.Contains(
-            line, "->",
-        ) {
-            parts := strings.SplitN(line, "=", 2)
-
-            alias := strings.TrimSpace(parts[0])
-            cmdRaw := strings.TrimSpace(parts[1])
-
-            cmdRaw = strings.Trim(cmdRaw, "\"'")
-            BackendRegistry[alias] = cmdRaw
-
-            continue
+    } else {
+        if err := os.Chmod(filePath, 0755); err != nil {
+            return err
         }
-
-        packageLines = append(packageLines, line)
     }
 
-    if err := scanner.Err(); err != nil {
+    cmd := exec.Command("bash", filePath)
+    cmd.Stdin = os.Stdin
+    cmd.Stdout = os.Stdout
+    cmd.Stderr = os.Stderr
+    cmd.Env = append(
+        os.Environ(),
+        "__depmod__=install",
+    )
+
+    if err := cmd.Run(); err != nil {
+        if exitErr, ok := err.(*exec.ExitError); ok {
+            os.Exit(exitErr.ExitCode())
+        }
         return err
-    }
-
-    for _, line := range packageLines {
-        fmt.Printf(
-            "%s[*] %sInstalling: %s%s%s\n",
-            color.B, color.N, color.GG, line, color.N,
-        )
-        code := parseAndExecuteItem(line, "", binDir)
-        if code > 0 {
-            os.Exit(code)
-        }
     }
 
     return nil

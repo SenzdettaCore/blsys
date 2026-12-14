@@ -12,10 +12,17 @@ function package::finsdep () {
         return 1
     fi
 
+    trap - ERR EXIT
+
     command blsys \
         --install \
         --mode 'file' \
         --packages "${dep}"
+
+    if declare -F runtime::traperror > /dev/null 2>&1; then
+        echo -e "reenable..."
+        trap runtime::traperror ERR EXIT
+    fi
 
     return ${?}
 }
