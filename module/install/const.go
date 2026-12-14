@@ -4,11 +4,11 @@ package install
 
 const (
     shebangLine = "#!/usr/bin/env bash"
-    installRuntimeStart = ": '[ blsys::packages::install::runtime ]'"
-    installRuntimeEnd = ": '[ blsys::packages::install::runtime ]'"
+    installRuntimeStart = ": '[ blsys::install::runtime ]'"
+    installRuntimeEnd = ": '[ blsys::install::runtime ]'"
     installRuntimeBody = `
-        if ! declare -F blsys::install > /dev/null 2>&1; then
-            function blsys::install() {
+        if ! declare -F install > /dev/null 2>&1; then
+            function install() {
                 local rc
                 command blsys \
                     --install \
@@ -19,7 +19,7 @@ const (
                 if [[ ${rc} -ne 0 ]]; then
                     exit ${rc}
                 fi
-            }; readonly -f blsys::install
+            }; readonly -f install
         fi
     `
 )
