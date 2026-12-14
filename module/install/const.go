@@ -7,6 +7,11 @@ const (
     installRuntimeStart = ": '[ blsys::install::runtime ]'"
     installRuntimeEnd = ": '[ blsys::install::runtime ]'"
     installRuntimeBody = `
+        source <(command blsys --codegen 'import')
+        import '(
+            imod:universe
+        )'
+
         if ! declare -F install > /dev/null 2>&1; then
             function install() {
                 local rc

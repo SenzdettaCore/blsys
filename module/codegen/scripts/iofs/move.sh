@@ -2,7 +2,9 @@
 
 function iofs::move() {
     local input_data="${1}"
-    [[ -z "${input_data}" ]] && return 1
+    if [[ -z "${input_data}" ]]; then
+        return 1
+    fi
 
     local line
     local rest
@@ -65,7 +67,14 @@ function iofs::move() {
                 return 1
             fi
 
-            args=(--move --type "${type_target}" --source "${src}" --dest "${dest}" --force)
+            args=(
+                '--move'
+                '--type' "${type_target}"
+                '--source' "${src}"
+                '--dest' "${dest}"
+                '--force'
+            )
+
             command blsys "${args[@]}"
         fi
     done <<< "${input_data}"

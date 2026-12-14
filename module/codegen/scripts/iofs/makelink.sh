@@ -2,7 +2,9 @@
 
 function iofs::makelink() {
     local input_data="${1}"
-    [[ -z "${input_data}" ]] && return 1
+    if [[ -z "${input_data}" ]];then
+        return 1
+    fi
 
     local line
     local rest
@@ -66,9 +68,19 @@ function iofs::makelink() {
                 return 1
             fi
 
-            args=(--symlink --source "${src}" --dest "${dest}")
-            [[ "${mode}" != "default" ]] && args+=(--mode "${mode}")
-            args+=(--force)
+            args=(
+                '--symlink'
+                '--source' "${src}"
+                '--dest' "${dest}"
+            )
+
+            if [[ "${mode}" != "default" ]]; then
+                args+=(
+                    '--mode' "${mode}"
+                )
+            fi
+
+            args+=('--force')
 
             command blsys "${args[@]}"
         fi
