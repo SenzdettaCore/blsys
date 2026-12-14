@@ -1,7 +1,7 @@
 # https://github.com/SenzdettaCore/blsys
 
 function package::finsdep () {
-    local dep="${__root__}/packages.txt"
+    local dep="${__root__}/packages.bspec"
 
     if [[ -n "${1}" ]]; then
         dep="${1}"
