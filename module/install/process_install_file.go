@@ -11,7 +11,7 @@ func processInstallFile(filePath, binDir string) error {
     _ = binDir
 
     if err := os.Setenv(
-        "__depmod__",
+        "__depmode__",
         "install",
     ); err != nil {
         return err
@@ -45,7 +45,7 @@ func processInstallFile(filePath, binDir string) error {
     cmd.Stderr = os.Stderr
     cmd.Env = append(
         os.Environ(),
-        "__depmod__=install",
+        "__depmode__=install",
     )
 
     if err := cmd.Run(); err != nil {

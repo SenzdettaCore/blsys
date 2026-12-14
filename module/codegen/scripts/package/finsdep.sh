@@ -20,7 +20,6 @@ function package::finsdep () {
         --packages "${dep}"
 
     if declare -F runtime::traperror > /dev/null 2>&1; then
-        echo -e "reenable..."
         trap runtime::traperror ERR EXIT
     fi
 
