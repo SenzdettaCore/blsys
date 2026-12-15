@@ -9,13 +9,18 @@ import (
     "github.com/SenzdettaCore/blsys/utils/invinput"
 )
 
+type outputMode int
+
 func Execute(args []string) {
     useOSRelease := false
+    mode := modeLibtype
 
     for i := 0; i < len(args); i++ {
         switch args[i] {
             case "--osrelease":
                 useOSRelease = true
+            case "--ostype":
+                mode = modeOSType
             default:
                 invinput.InvalidOption(
                     fmt.Sprintf(
@@ -28,12 +33,23 @@ func Execute(args []string) {
     }
 
     var out string
-    if useOSRelease {
-        out = dWithOSRel(
-            "/etc/os-release",
-        )
-    } else {
-        out = detectNative()
+    switch mode {
+        case modeOSType:
+            if useOSRelease {
+                out = dotfor(
+                    "/etc/os-release",
+                )
+            } else {
+                out = detectNativeOSType()
+            }
+        default:
+            if useOSRelease {
+                out = dWithOSRel(
+                    "/etc/os-release",
+                )
+            } else {
+                out = detectNative()
+            }
     }
 
     fmt.Print(

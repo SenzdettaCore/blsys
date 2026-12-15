@@ -10,7 +10,9 @@ import (
 func formatModHeader(group string, example bool) string {
     if !example {
         return (color.DG +
-            "— Module: " +
+            "— " +
+            color.N +
+            "Module: " +
             color.GG +
             group +
             color.N)

@@ -3,10 +3,10 @@
 package help
 
 import (
-    _ "embed"
+    "embed"
 )
 
-//go:embed msghelp/modinfo.hcl
-var modinfoEmbedded []byte
+//go:embed all:msghelp
+var modinfoFS embed.FS
 
 // Copyright (c) 2026 Senzdetta

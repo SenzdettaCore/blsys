@@ -56,6 +56,7 @@ const (
                 rc=${?}
 
                 if [[ ${rc} -ne 0 ]]; then
+                    trap - ERR EXIT
                     exit ${rc}
                 fi
             }; readonly -f install

@@ -3,9 +3,7 @@
 package cat
 
 import (
-    "bufio"
     "fmt"
-    "io"
     "os"
     "strings"
     "github.com/SenzdettaCore/blsys/utils"
@@ -15,8 +13,9 @@ import (
 func Execute(args []string) {
     var (
         targetFile string
-        showMode string
+        rawShow string
         lineNumber bool
+        useStdin bool
     )
 
     for i := 0; i < len(args); i++ {
@@ -25,21 +24,40 @@ func Execute(args []string) {
                 if i+1 < len(args) {
                     targetFile = args[i+1]
                     i++
+                } else {
+                    invinput.MissingArgument()
+                    return
                 }
             case "--show":
                 if i+1 < len(args) {
-                    showMode = strings.ToLower(args[i+1])
-                    i++
-                } else {
-                    utils.Error(
-                        fmt.Errorf(
-                            "--show requires a mode argument",
-                        ),
+                    rawShow = strings.ToLower(
+                        strings.TrimSpace(args[i+1]),
                     )
+
+                    i++
+
+                    for i+1 < len(args) {
+                        next := strings.ToLower(
+                            strings.TrimSpace(args[i+1]),
+                        )
+
+                        if strings.HasSuffix(
+                            rawShow, ",",
+                        ) || isKnownShowToken(next) {
+                            rawShow += "," + next
+                            i++
+                        } else {
+                            break
+                        }
+                    }
+                } else {
+                    invinput.MissingArgument()
                     return
                 }
             case "--number":
                 lineNumber = true
+            case "--stdin":
+                useStdin = true
             default:
                 if targetFile == "" && !strings.HasPrefix(
                     args[i], "-",
@@ -49,28 +67,44 @@ func Execute(args []string) {
         }
     }
 
-    if targetFile == "" {
+    if useStdin && targetFile != "" {
+        utils.Error(
+            fmt.Errorf(
+                "--cat cannot be used together with --stdin",
+            ),
+        )
+        return
+    }
+
+    if !useStdin && targetFile == "" {
         invinput.MissingArgument()
         os.Exit(1)
     }
 
-    if showMode != "" {
-        switch showMode {
-            case "all",
-                "nonprinting",
-                "zerowidth",
-                "tabs",
-                "space",
-                "end":
-            default:
-                utils.Error(
-                    fmt.Errorf(
-                        "invalid show mode: --show %q",
-                        showMode,
-                    ),
-                )
-                return
+    opts, err := parseShowOptions(rawShow)
+    if err != nil {
+        utils.Error(err)
+        return
+    }
+
+    if useStdin {
+        info, statErr := os.Stdin.Stat()
+        if statErr == nil && (info.Mode()&os.ModeCharDevice) != 0 {
+            utils.Error(
+                fmt.Errorf(
+                    "--stdin expects piped or redirected standard input",
+                ),
+            )
+            return
         }
+
+        if err := streamLines(
+            os.Stdin, "stdin",
+            opts, lineNumber,
+        ); err != nil {
+            utils.Error(err)
+        }
+        return
     }
 
     file, err := os.Open(targetFile)
@@ -97,44 +131,11 @@ func Execute(args []string) {
         return
     }
 
-    reader := bufio.NewReader(file)
-    lineIdx := 1
-
-    for {
-        rawLine, readErr := reader.ReadString('\n')
-        if len(rawLine) == 0 && readErr != nil {
-            if readErr == io.EOF {
-                break
-            }
-
-            utils.Error(
-                fmt.Errorf(
-                    "failed reading file %q (%w)",
-                    targetFile,
-                    readErr,
-                ),
-            )
-
-            return
-        }
-
-        hasNewline := strings.HasSuffix(rawLine, "\n")
-        content := strings.TrimSuffix(rawLine, "\n")
-
-        out := transformLine(content, hasNewline, showMode)
-        if lineNumber {
-            fmt.Printf(
-                "%6d  %s",
-                lineIdx, out,
-            )
-            lineIdx++
-        } else {
-            fmt.Print(out)
-        }
-
-        if readErr == io.EOF {
-            break
-        }
+    if err := streamLines(
+        file, targetFile,
+        opts, lineNumber,
+    ); err != nil {
+        utils.Error(err)
     }
 }
 

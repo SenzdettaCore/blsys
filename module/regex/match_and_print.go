@@ -3,8 +3,8 @@
 package regex
 
 import (
-    "regexp"
     "fmt"
+    "regexp"
 )
 
 func matchAndPrint(re *regexp.Regexp, target string) {

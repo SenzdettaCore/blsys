@@ -6,30 +6,26 @@ import (
     "fmt"
     "sort"
     "strings"
-    "github.com/hashicorp/hcl/v2/hclsimple"
     "github.com/SenzdettaCore/blsys/utils/color"
 )
 
 func renderModhelp(showinfo, example bool) {
-    var cfg ModInfoConfig
-
-    if err := hclsimple.Decode(
-        "modinfo.hcl",
-        modinfoEmbedded,
-        nil,
-        &cfg,
-    ); err != nil {
+    modules, err := loadModInfo()
+    if err != nil {
         fmt.Printf(
-            "%s[!] %sError to parse: %smodinfo.hcl %s(%s%v%s)%s\n",
+            "%s[!] %sError to parse: %smsghelp/*.hcl %s(%s%v%s)%s\n",
             color.R, color.N, color.GG, color.DG, color.GG, err, color.DG, color.N,
         )
         return
     }
 
     grouped := make(map[string][]ModInfoBlock)
-    for _, m := range cfg.Modules {
+    for _, m := range modules {
         group := extractModuleGroup(m.Name)
-        grouped[group] = append(grouped[group], m)
+        grouped[group] = append(
+            grouped[group],
+            m,
+        )
     }
 
     groups := make([]string, 0, len(grouped))
@@ -64,7 +60,10 @@ func renderModhelp(showinfo, example bool) {
         )
 
         fmt.Println(
-            formatModHeader(group, example),
+            formatModHeader(
+                group,
+                example,
+            ),
         )
 
         for _, m := range mods {
@@ -104,7 +103,8 @@ func renderModhelp(showinfo, example bool) {
                         if len(parts) == 2 {
                             fmt.Printf(
                                 "   %s› %s%s %s%s%s\n",
-                                color.DG, color.GG, parts[0], color.CC, parts[1], color.N,
+                                color.DG, color.GG, parts[0],
+                                color.CC, parts[1], color.N,
                             )
                             continue
                         }

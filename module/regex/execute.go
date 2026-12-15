@@ -16,6 +16,8 @@ import (
 func Execute(args []string) {
     var (
         pattern string
+        replacement string
+        hasReplace bool
         targetString string
         hasString bool
         useStdin bool
@@ -34,11 +36,16 @@ func Execute(args []string) {
                     hasString = true
                     i++
                 } else {
-                    utils.Error(
-                        fmt.Errorf(
-                            "--string requires a target string",
-                        ),
-                    )
+                    invinput.MissingArgument()
+                    return
+                }
+            case "--replace":
+                if i+1 < len(args) {
+                    replacement = args[i+1]
+                    hasReplace = true
+                    i++
+                } else {
+                    invinput.MissingArgument()
                     return
                 }
             case "--stdin":
@@ -123,7 +130,10 @@ func Execute(args []string) {
 
             cleanLine := strings.TrimSuffix(line, "\n")
             cleanLine = strings.TrimSuffix(cleanLine, "\r")
-            matchAndPrint(re, cleanLine)
+            processLine(
+                re, cleanLine,
+                hasReplace, replacement,
+            )
 
             if readErr == io.EOF {
                 break
@@ -132,7 +142,10 @@ func Execute(args []string) {
         return
     }
 
-    matchAndPrint(re, targetString)
+    processLine(
+        re, targetString,
+        hasReplace, replacement,
+    )
 }
 
 // Copyright (c) 2026 Senzdetta
