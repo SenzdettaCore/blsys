@@ -64,6 +64,19 @@ blsys --create --type file --target manifest.meta
 blsys --create --type file --target packages.bspec
 ```
 
+> **Note:** Remember to regularly update `install.sh` and `uninstall.sh` located in the root directory using either `curl` or `blsys --fhttp` to ensure they remain up to date.
+
+<!--
+Alternatively, if you are using [Miko](https://github.com/Senzdetta/Miko), you can configure this action to perform an automatic update whenever you push changes. <br>
+Add the following to your `.mikoaction/checkout.gpc` file:
+```
+checkout: {
+    // add this
+    'raw.githubusercontent.com/SenzdettaCore/blsys/main/mikoactions/ruby/blsys.rb' -> '.mikoaction/blsys.rb'
+}
+```
+-->
+
 Next, put your app's install/build logic in `.blsys/install.sh`:
 ```bash
 function blsys::install() {
