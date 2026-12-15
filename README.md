@@ -69,8 +69,9 @@ Next, put your app's install/build logic in `.blsys/install.sh`:
 function blsys::install() {
     # Available symbols:
         # import (function)
-        # $__root__ (variable)
-        # $manifest (variable)
+        # $__root__ (variable, value = <rootdir>)
+        # $__manifest__ (variable, value = <rootdir>/manifest.meta)
+        # $__bspec__ (variable, value = <rootdir>/packages.bspec)
 
     # Your install logic goes here
 }; readonly -f blsys::install
@@ -81,8 +82,9 @@ And put your app's removal logic in `.blsys/uninstall.sh`:
 function blsys::uninstall() {
     # Available symbols:
         # import (function)
-        # $__root__ (variable)
-        # $manifest (variable)
+        # $__root__ (variable, value = <rootdir>)
+        # $__manifest__ (variable, value = <rootdir>/manifest.meta)
+        # $__bspec__ (variable, value = <rootdir>/packages.bspec)
 
     # Your uninstall logic goes here
 }; readonly -f blsys::uninstall
@@ -150,7 +152,7 @@ This file is where you install your packages, and it accepts regular Bash syntax
 Example:
 ```bash
 # Available symbol:
-    # __depmode__ (variable, value = install)
+    # $__depmode__ (variable, value = install)
 
 install 'libcurl-dev::curl-dev::curl-devel::libcurl4-openssl-dev::libcurl'
 install 'libssl-dev::openssl-dev::openssl-devel::openssl::-'
@@ -167,7 +169,8 @@ install 'exa::eza::- -> eza'
 install 'python3-requests::python-requests::@pip(requests>=2)::-' --backend "(pip = 'pip install \"{}\"')"
 
 if [[ "$(command blsys --arch)" == 'x86_64' ]]; then
-    install '@git(ME/mylib_x86_64)::-' --backend '(git = blsys --gitclone github.com/{}.git --exec "bash install.sh")'
+    install 'make'
+    install '@git(ME/mylib_x86_64)::-' --backend '(git = blsys --gitclone github.com/{}.git --exec "make install")'
 fi
 
 install '@pip(something_error)::@go(SenzdettaCore/blsys) -> blsys2' --backend '(pip = pip install "{}")::(go = blsys --goinstall "github.com/{}@latest")'
@@ -232,7 +235,7 @@ The format is `(name = cmd {})`:
 
 Example:
 ```bash
-install '@pip(requests>=2)' --backend '(pip = pip install {})'
+install '@pip(requests>=2)' --backend "(pip = pip install '{}')"
 ```
 
 What actually runs is:
@@ -251,7 +254,7 @@ No limit on how many you chain.
 > It's strongly recommended to use `blsys --goinstall` and `blsys --gitclone <url> --exec <cmd>` instead of plain `go install` and `git clone`. <br>
 > The reason is point 4: binaries from `go install` usually land in `~/go/bin` (not a standard `$PATH`), which can make the `->` syntax fail. <br>
 > Same with `git clone`: if the cloned package doesn't install itself into a standard `$PATH`, it fails too.
-
+>
 > `blsys --goinstall <remote>` makes sure the resulting binary always ends up in `/usr/bin` or your OS's bin path. <br>
 > `blsys --gitclone <url> --exec <cmd>` is just an abstraction, so there's no guarantee about where things get installed.
 
