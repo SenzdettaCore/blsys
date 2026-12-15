@@ -145,9 +145,9 @@ jobs:
             CC_BIN="${CC_NAME}"
           fi
 
-          SRC_DIR="${GITHUB_WORKSPACE}/module/editor/kilo"
+          SRC_DIR="${GITHUB_WORKSPACE}/module/iofs/editor/kilo"
           SRC_FILE="${SRC_DIR}/kilo.c"
-          OUT_FILE="${GITHUB_WORKSPACE}/module/editor/bin/kilo"
+          OUT_FILE="${GITHUB_WORKSPACE}/module/iofs/editor/bin/kilo"
 
           if [[ ! -f "${SRC_FILE}" ]]; then
             echo -e "Source file not found: ${SRC_FILE}"
