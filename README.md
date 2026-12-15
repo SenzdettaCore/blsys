@@ -99,7 +99,7 @@ import '(
 app::automove_app # Understand the flow and its impact before running this
 ```
 
-> **Heads up:** Running `app::automove_app` will **move** (*move*, not copy) your project's *root* directory to `--optdir`.
+> **Heads up:** Running `app::automove_app` will **move** (*move*, not copy) your project's *root* directory to `--optdir`. <br>
 > This can wreck your working directory or project if you don't understand how it works or aren't careful.
 
 All of BLSYS's built-in modules are tailored to the developer's own project workflow and won't always fit other people's projects. <br>
