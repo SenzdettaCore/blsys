@@ -77,7 +77,8 @@ function blsys::uninstall() {
 ```
 
 Both functions get *sourced* and called automatically by BLSYS. <br>
-As a *developer*, you only need to worry about the files inside `.blsys/*`. No need to touch `install.sh` or `uninstall.sh` in the *root*, since all they do is *bootstrap* BLSYS onto the user's machine and then run your logic.
+As a *developer*, you only need to worry about the files inside `.blsys/*`. <br>
+No need to touch `install.sh` or `uninstall.sh` in the *root*, since all they do is *bootstrap* BLSYS onto the user's machine and then run your logic.
 
 > **Example implementation:** Check out the repos at [Senzdetta](https://github.com/Senzdetta/) for projects that use BLSYS.
 
@@ -98,7 +99,8 @@ import '(
 app::automove_app # Understand the flow and its impact before running this
 ```
 
-> **Heads up:** Running `app::automove_app` will **move** (*move*, not copy) your project's *root* directory to `--optdir`. This can wreck your working directory or project if you don't understand how it works or aren't careful.
+> **Heads up:** Running `app::automove_app` will **move** (*move*, not copy) your project's *root* directory to `--optdir`.
+> This can wreck your working directory or project if you don't understand how it works or aren't careful.
 
 All of BLSYS's built-in modules are tailored to the developer's own project workflow and won't always fit other people's projects. <br>
 So it's highly recommended to use a custom `import` pointing to your own code:
@@ -129,7 +131,7 @@ import '(
 ```
 
 <!-- coming soon
-You can open the `module/codegen/docs/` directory or with `blsys --codegen <mod> --readdocs` to read the full documentation for each built-in module.
+You can open the `module/core/codegen/docs/` directory or with `blsys --codegen <mod> --readdocs` to read the full documentation for each built-in module.
 -->
 
 And lastly, fill in `manifest.meta` with syntax like this (example):
