@@ -54,7 +54,7 @@ if [[ ! -d '/data/data/com.termux' || ! -d '/storage/emulated/0/Android' ]]; the
 fi
 
 if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
-    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mmodule/editor/kilo/kilo.c \x1b[1;90m-> \x1b[0;32mmodule/editor/bin/kilo\x1b[0m"
+    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mmodule/iofs/editor/kilo/kilo.c \x1b[1;90m-> \x1b[0;32mmodule/iofs/editor/bin/kilo\x1b[0m"
 fi
 
 command clang \
@@ -66,8 +66,8 @@ command clang \
     -flto \
     -march=native \
     -s \
-    "${__root__}/module/editor/kilo/kilo.c" \
-    -o "${__root__}/module/editor/bin/kilo"
+    "${__root__}/module/iofs/editor/kilo/kilo.c" \
+    -o "${__root__}/module/iofs/editor/bin/kilo"
 
 sysbin="${PREFIX:-/usr}/bin"
 if [[ -f "${sysbin}/blsys" ]]; then

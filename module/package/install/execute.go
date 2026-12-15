@@ -75,7 +75,14 @@ func Execute(args []string) {
 
     BackendRegistry = make(map[string]string)
     if mode == "direct" && backendArg != "" {
-        parseBackendString(backendArg)
+        if err := parseBackendString(backendArg); err != nil {
+            fmt.Fprintf(
+                os.Stderr,
+                "%s[!] %sInvalid backend specification: %s%v%s\n",
+                color.R, color.N, color.GG, err, color.N,
+            )
+            os.Exit(1)
+        }
     }
 
     if mode == "direct" {

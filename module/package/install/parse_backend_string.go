@@ -6,25 +6,37 @@ import (
     "strings"
 )
 
-func parseBackendString(backendStr string) {
-    if strings.TrimSpace(backendStr) == "" {
-        return
+func parseBackendString(backendStr string) error {
+    trimmed := strings.TrimSpace(backendStr)
+    if trimmed == "" {
+        return nil
     }
 
-    pairs := strings.Split(backendStr, ",")
-    for _, pair := range pairs {
-        pair = strings.TrimSpace(pair)
-        if !strings.Contains(pair, "=") {
+    entries, err := splitBackendChain(trimmed)
+    if err != nil {
+        return err
+    }
+
+    for _, entry := range entries {
+        entry = strings.TrimSpace(entry)
+        if entry == "" {
             continue
         }
 
-        parts := strings.SplitN(pair, "=", 2)
-        alias := strings.TrimSpace(parts[0])
-        cmdRaw := strings.TrimSpace(parts[1])
-        cmdRaw = strings.Trim(cmdRaw, "\"'")
+        inner, err := unwrapParenDefinition(entry)
+        if err != nil {
+            return err
+        }
 
-        BackendRegistry[alias] = cmdRaw
+        alias, cmd, err := splitAliasAndCommand(inner)
+        if err != nil {
+            return err
+        }
+
+        BackendRegistry[alias] = cmd
     }
+
+    return nil
 }
 
 // Copyright (c) 2026 Senzdetta

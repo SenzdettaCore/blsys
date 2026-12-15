@@ -19,6 +19,8 @@ import (
     "github.com/SenzdettaCore/blsys/module/iofs/editor"
     "github.com/SenzdettaCore/blsys/module/net/fhttp"
     "github.com/SenzdettaCore/blsys/module/package/install"
+    "github.com/SenzdettaCore/blsys/module/package/goinstall"
+    "github.com/SenzdettaCore/blsys/module/package/gitclone"
     "github.com/SenzdettaCore/blsys/module/parser/manifest"
     "github.com/SenzdettaCore/blsys/module/path/lookpath"
     "github.com/SenzdettaCore/blsys/module/path/tmpdir"
@@ -69,6 +71,8 @@ func main() {
         "--arch": arch.Execute,
         "--editor": editor.Execute,
         "--libtype": libtype.Execute,
+        "--goinstall": goinstall.Execute,
+        "--gitclone": gitclone.Execute,
     }
 
     cmdKey := args[0]

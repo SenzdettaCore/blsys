@@ -34,7 +34,9 @@ bash -ci '
     ${sd} bash blsys/install.sh
 '
 
-# optional:
+## WARNING: Installing via 'go install' is not recommended.
+
+# Optional:
 # rm -rfv blsys
 
 # Validate the installation
@@ -50,12 +52,22 @@ mkdir -p .blsys
 touch .blsys/install.sh
 touch .blsys/uninstall.sh
 touch manifest.meta
+touch packages.bspec
+
+# Or with blsys
+blsys --fhttp 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/install.sh' --output install.sh
+blsys --fhttp 'https://raw.githubusercontent.com/SenzdettaCore/blsys/main/scripts/uninstall.sh' --output uninstall.sh
+blsys --create --type dir --target .blsys
+blsys --create --type file --target .blsys/install.sh
+blsys --create --type file --target .blsys/uninstall.sh
+blsys --create --type file --target manifest.meta
+blsys --create --type file --target packages.bspec
 ```
 
 Next, put your app's install/build logic in `.blsys/install.sh`:
 ```bash
 function blsys::install() {
-    # available symbols:
+    # Available symbols:
         # import (function)
         # $__root__ (variable)
         # $manifest (variable)
@@ -67,7 +79,7 @@ function blsys::install() {
 And put your app's removal logic in `.blsys/uninstall.sh`:
 ```bash
 function blsys::uninstall() {
-    # available symbols:
+    # Available symbols:
         # import (function)
         # $__root__ (variable)
         # $manifest (variable)
@@ -79,8 +91,6 @@ function blsys::uninstall() {
 Both functions get *sourced* and called automatically by BLSYS. <br>
 As a *developer*, you only need to worry about the files inside `.blsys/*`. <br>
 No need to touch `install.sh` or `uninstall.sh` in the *root*, since all they do is *bootstrap* BLSYS onto the user's machine and then run your logic.
-
-> **Example implementation:** Check out the repos at [Senzdetta](https://github.com/Senzdetta/) for projects that use BLSYS.
 
 #### Early Warning: The `app/automove_app` Module
 When using `--codegen` or importing modules like this:
@@ -134,6 +144,117 @@ import '(
 You can open the `module/core/codegen/docs/` directory or with `blsys --codegen <mod> --readdocs` to read the full documentation for each built-in module.
 -->
 
+Then, list your app's dependencies in `packages.bspec`. <br>
+This file is where you install your packages, and it accepts regular Bash syntax such as loops, conditionals, variables, functions, and so on.
+
+Example:
+```bash
+# Available symbol:
+    # __depmode__ (variable, value = install)
+
+install 'libcurl-dev::curl-dev::curl-devel::libcurl4-openssl-dev::libcurl'
+install 'libssl-dev::openssl-dev::openssl-devel::openssl::-'
+
+if [[ "$(command blsys --platform)" == 'android' ]]; then
+    install 'adb-tools'
+    install 'termux-api'
+elif [[ "$(command blsys --platform)" == 'linux' ]]; then
+    install 'adb'
+    install 'fastboot'
+fi
+
+install 'exa::eza::- -> eza'
+install 'python3-requests::python-requests::@pip(requests>=2)::-' --backend "(pip = 'pip install \"{}\"')"
+
+if [[ "$(command blsys --arch)" == 'x86_64' ]]; then
+    install '@git(ME/mylib_x86_64)::-' --backend '(git = blsys --gitclone github.com/{}.git --exec "bash install.sh")'
+fi
+
+install '@pip(something_error)::@go(SenzdettaCore/blsys) -> blsys2' --backend '(pip = pip install "{}")::(go = blsys --goinstall "github.com/{}@latest")'
+
+if [[ "$(command blsys --libtype --ostype --osrelease)" == 'kali' ]]; then
+    install 'metasploit-framework::metasploit'
+    install 'paramspider'
+    install 'thc-hydra::hydra -> hydra'
+fi
+```
+
+#### Syntax Breakdown
+**1. Basic**
+```bash
+install 'src1'
+```
+
+Installs `src1` using the distro/OS's built-in package manager.
+
+**2. Chaining**
+```bash
+install 'src1::src2::src3'
+```
+
+Tries to install `src1`, and if that fails, moves on to `src2`, then `src3`. <br>
+As soon as one succeeds (exit 0), it stops there. <br>
+For example, if `src2` succeeds, `src3` is never attempted. <br>
+You can chain as many as you want.
+
+**3. Sentinel**
+```bash
+install 'src1::src2::src3::-'
+```
+
+Going back to point 2: if every package fails, the last exit code is non-zero (`rc > 0`), which may crash your script. <br>
+Just add `::-` at the end to keep the final exit code at 0 even when all packages fail. <br>
+Great for optional packages, or ones that are fine to skip.
+
+**4. Symlink**
+```bash
+install 'src1 -> dest1'
+```
+
+The `->` syntax creates a symlink. <br>
+For example, if `src1` lives at `/usr/bin/src1`, it gets symlinked to `/usr/bin/dest1`. <br>
+Handy when you need one specific command/binary name, but the name differs across distros/OSes. <br>
+It may not work properly if the package doesn't install itself into a standard `$PATH`.
+
+> **Heads up:** Be careful, this can **overwrite** another binary if the destination name already exists.
+
+**5. Backend**
+```bash
+install '@name(src1)' --backend '(name = cmd {})'
+```
+
+Sometimes you need an external package that isn't in the built-in package manager. <br>
+Use a custom backend for that. <br>
+The format is `(name = cmd {})`:
+- `name` is the backend name you use in `install '@name()'`
+- `cmd` is the command to run
+- `{}` is the placeholder for the package name
+
+Example:
+```bash
+install '@pip(requests>=2)' --backend '(pip = pip install {})'
+```
+
+What actually runs is:
+```bash
+pip install 'requests>=2'
+```
+
+`--backend` can also be chained with `::`:
+```bash
+install '@bk1(src1)::@bk2(src2)' --backend '(bk1 = mycmd_1 {})::(bk2 = mycmd_2 {})'
+```
+
+No limit on how many you chain.
+
+> **Warning: `go install` and `git clone`** <br>
+> It's strongly recommended to use `blsys --goinstall` and `blsys --gitclone <url> --exec <cmd>` instead of plain `go install` and `git clone`. <br>
+> The reason is point 4: binaries from `go install` usually land in `~/go/bin` (not a standard `$PATH`), which can make the `->` syntax fail. <br>
+> Same with `git clone`: if the cloned package doesn't install itself into a standard `$PATH`, it fails too.
+
+> `blsys --goinstall <remote>` makes sure the resulting binary always ends up in `/usr/bin` or your OS's bin path. <br>
+> `blsys --gitclone <url> --exec <cmd>` is just an abstraction, so there's no guarantee about where things get installed.
+
 And lastly, fill in `manifest.meta` with syntax like this (example):
 ```meta
 # comment
@@ -167,6 +288,8 @@ group uargs: {
 
 Or if you're unsure about using `config::getmanifest` (a built-in module), you can use `blsys --manifest manifest.meta --get [<group>].<key>`.
 
+> **Example implementation:** Check out the repos at [Senzdetta](https://github.com/Senzdetta/) for projects that use BLSYS.
+
 ---
 
 ### 2. As a User (Installing an App That Uses BLSYS)
@@ -181,6 +304,19 @@ Basically: **just use it / ready to go**.
 
 ## Extra Info
 * **Bash version:** BLSYS doesn't flat-out reject Bash versions `<= 4.4`, but it's strongly recommended to use something newer than that.
+
+---
+
+# GIT HISTORY WARNING
+This repository is periodically cleaned up—including Git object pruning, commit history rewrites, and force pushes.
+
+## Potential Impacts
+- **Commit Hash (SHA) Changes:** Old commit hashes may change or become unavailable after history cleanup and garbage collection.
+- **Diverged Branches:** Previously cloned local branches may diverge from the remote, causing conflicts when running `git pull`.
+
+## Recommendations for Users & Scripts
+- **Do not rely on raw commit hashes** (such as checking out a specific SHA inside automated scripts).
+- If you encounter errors during `git pull` or `git checkout` after a history cleanup, perform a **fresh clone** or force-sync your local copy (`git fetch` followed by `git reset --hard origin/<branch>`).
 
 ---
 
