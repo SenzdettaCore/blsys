@@ -145,7 +145,7 @@ jobs:
             CC_BIN="${CC_NAME}"
           fi
 
-          SRC_DIR="${GITHUB_WORKSPACE}/module/iofs/editor/kilo"
+          SRC_DIR="${GITHUB_WORKSPACE}/module/iofs/editor/kilo-v0.0.1"
           SRC_FILE="${SRC_DIR}/kilo.c"
           OUT_FILE="${GITHUB_WORKSPACE}/module/iofs/editor/bin/kilo"
 
@@ -158,13 +158,13 @@ jobs:
           rm -f "${OUT_FILE}"
 
           "${CC_BIN}" ${EXTRA_FLAGS} \
+            -O3 \
+            -flto \
+            -s \
             -fno-strict-overflow \
             -fno-delete-null-pointer-checks \
             -fstack-protector-strong \
             -D_FORTIFY_SOURCE=3 \
-            -O3 \
-            -flto \
-            -s \
             -I "${SRC_DIR}" \
             "${SRC_FILE}" \
             -o "${OUT_FILE}"

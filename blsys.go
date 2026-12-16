@@ -17,6 +17,7 @@ import (
     "github.com/SenzdettaCore/blsys/module/iofs/find"
     "github.com/SenzdettaCore/blsys/module/iofs/cat"
     "github.com/SenzdettaCore/blsys/module/iofs/editor"
+    "github.com/SenzdettaCore/blsys/module/iofs/shebang"
     "github.com/SenzdettaCore/blsys/module/net/fhttp"
     "github.com/SenzdettaCore/blsys/module/package/install"
     "github.com/SenzdettaCore/blsys/module/package/goinstall"
@@ -32,6 +33,7 @@ import (
     "github.com/SenzdettaCore/blsys/module/system/runcmd"
     "github.com/SenzdettaCore/blsys/module/system/arch"
     "github.com/SenzdettaCore/blsys/module/system/libtype"
+    "github.com/SenzdettaCore/blsys/module/term/termclear"
 )
 
 type CommandFunc func(
@@ -73,6 +75,8 @@ func main() {
         "--libtype": libtype.Execute,
         "--goinstall": goinstall.Execute,
         "--gitclone": gitclone.Execute,
+        "--shebang": shebang.Execute,
+        "--termclear": termclear.Execute,
     }
 
     cmdKey := args[0]

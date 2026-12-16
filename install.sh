@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
 reqcmds=(
-    "dirname"
-    "readlink"
+    'dirname'
+    'readlink'
 )
 
 for loop in "${reqcmds[@]}"; do
@@ -32,9 +32,9 @@ dir="$(
 export __root__="${dir}"
 
 requirements=(
-    "go"
-    "clang"
-    "lld"
+    'go'
+    'clang'
+    'lld'
 )
 
 for req in "${requirements[@]}"; do
@@ -53,47 +53,57 @@ if [[ ! -d '/data/data/com.termux' || ! -d '/storage/emulated/0/Android' ]]; the
     fi
 fi
 
-if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
-    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mmodule/iofs/editor/kilo/kilo.c \x1b[1;90m-> \x1b[0;32mmodule/iofs/editor/bin/kilo\x1b[0m"
-fi
+: '[ Compiling: kilo v0.0.1 ]'; {
+    KILO_PATH='module/iofs/editor/kilo-v0.0.1'
+    KILO_BIN='module/iofs/editor/bin'
 
-command clang \
-    -fno-strict-overflow \
-    -fno-delete-null-pointer-checks \
-    -fstack-protector-strong \
-    -D_FORTIFY_SOURCE=3 \
-    -O3 \
-    -flto \
-    -march=native \
-    -s \
-    "${__root__}/module/iofs/editor/kilo/kilo.c" \
-    -o "${__root__}/module/iofs/editor/bin/kilo"
-
-sysbin="${PREFIX:-/usr}/bin"
-if [[ -f "${sysbin}/blsys" ]]; then
-    command rm -f "${sysbin}/blsys"
-fi
-
-if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
-    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32mblsys.go \x1b[1;90m-> \x1b[0;32m${sysbin}/blsys\x1b[0m"
-fi
-
-(
-    cd "${__root__}"
-    command go mod tidy
-    command go build \
-        -buildvcs='false' \
-        -ldflags='-s -w' \
-        -trimpath \
-        -o "${sysbin}/blsys" \
-        .
-)
-
-if [[ -f "${sysbin}/blsys" ]]; then
-    if [[ ! -x "${sysbin}/blsys" ]]; then
-        command chmod 0755 "${sysbin}/blsys"
+    if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
+        echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32m${KILO_PATH}/kilo.c \x1b[1;90m-> \x1b[0;32m${KILO_BIN}/kilo\x1b[0m"
     fi
-fi
+
+    command clang \
+        -O3 \
+        -flto \
+        -march='native' \
+        -s \
+        -fno-strict-overflow \
+        -fno-delete-null-pointer-checks \
+        -fstack-protector-strong \
+        -D_FORTIFY_SOURCE=3 \
+        "${__root__}/${KILO_PATH}/kilo.c" \
+        -o "${__root__}/${KILO_BIN}/kilo"
+}
+
+: '[ Compiling: blsys ]'; {
+    BLSYS_PATH='.'
+    BLSYS_BIN="${PREFIX:-'/usr'}/bin"
+    BLSYS_DSPATH='blsys.go'
+
+    if [[ -f "${BLSYS_BIN}/blsys" ]]; then
+        command rm -f "${BLSYS_BIN}/blsys"
+    fi
+
+    if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
+        echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32m${BLSYS_DSPATH} \x1b[1;90m-> \x1b[0;32m${BLSYS_BIN}/blsys\x1b[0m"
+    fi
+
+    (
+        cd "${__root__}"
+        command go mod tidy
+        command go build \
+            -buildvcs='false' \
+            -ldflags='-s -w' \
+            -trimpath \
+            -o "${BLSYS_BIN}/blsys" \
+            "${BLSYS_PATH}"
+    )
+
+    if [[ -f "${BLSYS_BIN}/blsys" ]]; then
+        if [[ ! -x "${BLSYS_BIN}/blsys" ]]; then
+            command chmod 0755 "${BLSYS_BIN}/blsys"
+        fi
+    fi
+}
 
 if command -v blsys > /dev/null 2>&1; then
     if [[ "${__blsys_install_sh_no_output__}" != true ]]; then

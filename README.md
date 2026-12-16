@@ -341,6 +341,6 @@ This repository is periodically cleaned up—including Git object pruning, commi
 - Feature: `--editor <namefile>`
 - Source Code: `module/editor/kilo`
 - Creator: [`antirez/kilo`](https://github.com/antirez/kilo)
-- Readme: [`README.md`](module/editor/kilo/README.md)
-- License: [`LICENSE (BSD-2-Clause)`](module/editor/kilo/LICENSE)
-- Modified Info: [`modified_info.md`](module/editor/kilo/modified_info.md)
+- Readme: [`README.md`](module/iofs/editor/kilo-v0.0.1/README.md)
+- License: [`LICENSE (BSD-2-Clause)`](module/iofs/editor/kilo-v0.0.1/LICENSE)
+- Modified Info: [`modified_info.md`](module/iofs/editor/kilo-v0.0.1/modified_info.md)

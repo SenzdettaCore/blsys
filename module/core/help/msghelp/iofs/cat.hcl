@@ -4,7 +4,7 @@ module "iofs/cat" {
     desc = "display file contents"
     example = [
         "--cat mycode.c",
-        "--cat script.sh --show 'tabs, space, end, --number",
+        "--cat script.sh --show 'tabs, space, end' --number",
         "--cat notes.txt --show zerowidth",
         "--cat file --show all --number",
     ]
