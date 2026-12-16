@@ -1,6 +1,7 @@
 # https://github.com/SenzdettaCore/blsys
 
 function package::finsdep () {
+    local error_trapping=false
     local dep="${__root__}/packages.bspec"
 
     if [[ -n "${1}" ]]; then
@@ -12,6 +13,10 @@ function package::finsdep () {
         return 1
     fi
 
+    if declare -F runtime::traperror > /dev/null 2>&1; then
+        error_trapping=true
+    fi
+
     trap - ERR EXIT
 
     command blsys \
@@ -19,8 +24,10 @@ function package::finsdep () {
         --mode 'file' \
         --packages "${dep}"
 
-    if declare -F runtime::traperror > /dev/null 2>&1; then
-        trap runtime::traperror ERR EXIT
+    if [[ "${error_trapping}" == true ]]; then
+        if declare -F runtime::traperror > /dev/null 2>&1; then
+            trap runtime::traperror ERR EXIT > /dev/null 2>&1
+        fi
     fi
 
     return ${?}

@@ -8,10 +8,6 @@ const (
     installRuntimeEnd = ": '[ blsys::install::runtime ]'"
     installRuntimeBody = `
         source <(command blsys --codegen 'import')
-        import '(
-            imod:universe
-        )'
-
         if ! declare -F install > /dev/null 2>&1; then
             function install() {
                 local rc
@@ -56,7 +52,6 @@ const (
                 rc=${?}
 
                 if [[ ${rc} -ne 0 ]]; then
-                    trap - ERR EXIT
                     exit ${rc}
                 fi
             }; readonly -f install
