@@ -167,6 +167,12 @@ Example:
 # Available symbol:
     # $__depmode__ (variable, value = install)
 
+import '(
+    imod:runtime/strictmode
+    imod:path/pathvar
+    imod:system/cmdcheck
+)'
+
 install 'libcurl-dev::curl-dev::curl-devel::libcurl4-openssl-dev::libcurl'
 install 'libssl-dev::openssl-dev::openssl-devel::openssl::-'
 
