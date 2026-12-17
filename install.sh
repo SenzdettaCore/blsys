@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+function newline_echo() {
+    if [[ "${__blsys_install_sh_no_output__}" == true ]]; then
+        printf '\n'
+    fi
+}
+
 reqcmds=(
     'bash'
     'dirname'
@@ -19,6 +25,7 @@ for cmd in "${reqcmds[@]}"; do
 done
 
 if [[ "${#missing[@]}" -gt 0 ]]; then
+    newline_echo
     echo -e "\x1b[1;31m[!] \x1b[0mCommand: \x1b[0;32m${missing[*]} \x1b[0mnot found!"
     echo -e "\x1b[1;31m[!] \x1b[0mMake sure you have installed it!"
     exit 1
@@ -47,6 +54,7 @@ euid="${EUID}"
 
 if [[ ! -d '/data/data/com.termux' || ! -d '/storage/emulated/0/Android' ]]; then
     if [[ ${euid} -ne 0 ]]; then
+        newline_echo
         echo -e "\x1b[1;31m[!] \x1b[0mEUID: \x1b[0;32m${euid} \x1b[0mneed sudo!"
         exit 1
     fi
