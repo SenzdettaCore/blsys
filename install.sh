@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
 
 reqcmds=(
+    'bash'
     'dirname'
     'readlink'
+    'rm'
+    'chmod'
+    'go'
+    'clang'
+    'lld'
 )
 
-for loop in "${reqcmds[@]}"; do
-    if ! command -v "${loop}" > /dev/null 2>&1; then
-        echo -e "\x1b[1;31m[!] \x1b[0mCommand: \x1b[0;32m${loop} \x1b[0mnot found!"
-        exit 1
+missing=()
+for cmd in "${reqcmds[@]}"; do
+    if ! command -v "${cmd}" > /dev/null 2>&1; then
+        missing+=("${cmd}")
     fi
 done
+
+if [[ "${#missing[@]}" -gt 0 ]]; then
+    echo -e "\x1b[1;31m[!] \x1b[0mCommand: \x1b[0;32m${missing[*]} \x1b[0mnot found!"
+    echo -e "\x1b[1;31m[!] \x1b[0mMake sure you have installed it!"
+    exit 1
+fi
 
 src="${BASH_SOURCE[0]}"
 while [[ -h "${src}" ]]; do
@@ -30,19 +42,6 @@ dir="$(
 )"
 
 export __root__="${dir}"
-
-requirements=(
-    'go'
-    'clang'
-    'lld'
-)
-
-for req in "${requirements[@]}"; do
-    if ! command -v "${req}" > /dev/null 2>&1; then
-        echo -e "\x1b[1;31m[!] \x1b[0mPlease install \x1b[0;32m${req} \x1b[0mfirst!"
-        exit 1
-    fi
-done
 
 euid="${EUID}"
 
@@ -75,8 +74,10 @@ fi
 }
 
 : '[ Compiling: blsys ]'; {
+    export GOTOOLCHAIN='auto'
+
     BLSYS_PATH='.'
-    BLSYS_BIN="${PREFIX:-'/usr'}/bin"
+    BLSYS_BIN="${PREFIX:-/usr}/bin"
     BLSYS_DSPATH='blsys.go'
 
     if [[ -f "${BLSYS_BIN}/blsys" ]]; then

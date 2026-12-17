@@ -69,7 +69,7 @@ blsys --create --type file --target packages.bspec
 <!--
 Alternatively, if you are using [Miko](https://github.com/Senzdetta/Miko), you can configure this action to perform an automatic update whenever you push changes. <br>
 Add the following to your `.mikoaction/checkout.gpc` file:
-```
+```meta
 checkout: {
     // add this
     'raw.githubusercontent.com/SenzdettaCore/blsys/main/mikoactions/ruby/blsys.rb' -> '.mikoaction/blsys.rb'
@@ -185,13 +185,24 @@ elif [[ "$(command blsys --platform)" == 'linux' ]]; then
 fi
 
 install 'exa::eza::- -> eza'
+install 'python3-pip::python-pip::pip'
 install 'python3-requests::python-requests::@pip(requests>=2)::-' --backend "(pip = 'pip install \"{}\"')"
 
 if [[ "$(command blsys --arch)" == 'x86_64' ]]; then
     install 'make'
-    install '@git(ME/mylib_x86_64)::-' --backend '(git = blsys --gitclone github.com/{}.git --exec "make install")'
+    install 'git'
+
+    libc="$(command blsys --libtype)"
+    if [[ "${libc}" == 'gnu' ]]; then
+        install '@git(ME/mylib_x86_64_gnulibc)::-' --backend '(git = blsys --gitclone github.com/{}.git --exec "make install")'
+    fi
+
+    if [[ "${libc}" == 'musl' ]]; then
+        install '@git(ME/mylib_x86_64_musllibc)::-' --backend '(git = blsys --gitclone github.com/{}.git --exec "make install")'
+    fi
 fi
 
+install 'golang::golang-go::go'
 install '@pip(something_error)::@go(SenzdettaCore/blsys) -> blsys2' --backend '(pip = pip install "{}")::(go = blsys --goinstall "github.com/{}@latest")'
 
 if [[ "$(command blsys --libtype --ostype --osrelease)" == 'kali' ]]; then
@@ -270,12 +281,12 @@ install '@bk1(src1)::@bk2(src2)' --backend '(bk1 = mycmd_1 {})::(bk2 = mycmd_2 {
 No limit on how many you chain.
 
 > **Warning: `go install` and `git clone`** <br>
-> It's strongly recommended to use `blsys --goinstall` and `blsys --gitclone <url> --exec <cmd>` instead of plain `go install` and `git clone`. <br>
+> It's strongly recommended to use `blsys --goinstall` and `blsys --gitclone <remote> --exec <cmd>` instead of plain `go install` and `git clone`. <br>
 > The reason is point 4: binaries from `go install` usually land in `~/go/bin` (not a standard `$PATH`), which can make the `->` syntax fail. <br>
 > Same with `git clone`: if the cloned package doesn't install itself into a standard `$PATH`, it fails too.
 >
 > `blsys --goinstall <remote>` makes sure the resulting binary always ends up in `/usr/bin` or your OS's bin path. <br>
-> `blsys --gitclone <url> --exec <cmd>` is just an abstraction, so there's no guarantee about where things get installed.
+> `blsys --gitclone <remote> --exec <cmd>` is just an abstraction, so there's no guarantee about where things get installed.
 
 And lastly, fill in `manifest.meta` with syntax like this (example):
 ```meta
@@ -308,7 +319,7 @@ group uargs: {
 }
 ```
 
-Or if you're unsure about using `config::getmanifest` (a built-in module), you can use `blsys --manifest manifest.meta --get [<group>].<key>`.
+Or if you're unsure about using `config::getmanifest` (a built-in module), you can use `blsys --manifest manifest.meta --get [<group>.]<key>`.
 
 > **Example implementation:** Check out the repos at [Senzdetta](https://github.com/Senzdetta/) for projects that use BLSYS.
 
@@ -323,6 +334,8 @@ bash repo/install.sh # <extra options if available...>
 
 BLSYS will install itself automatically if it's not there yet, and the app setup will run on its own. <br>
 Basically: **just use it / ready to go**.
+
+---
 
 ## Extra Info
 * **Bash version:** BLSYS doesn't flat-out reject Bash versions `<= 4.4`, but it's strongly recommended to use something newer than that.
