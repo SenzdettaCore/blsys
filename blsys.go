@@ -7,6 +7,7 @@ import (
     "github.com/SenzdettaCore/blsys/utils/invinput"
     "github.com/SenzdettaCore/blsys/module/core/help"
     "github.com/SenzdettaCore/blsys/module/core/codegen"
+    "github.com/SenzdettaCore/blsys/module/core/version"
     "github.com/SenzdettaCore/blsys/module/iofs/copy"
     "github.com/SenzdettaCore/blsys/module/iofs/move"
     "github.com/SenzdettaCore/blsys/module/iofs/remove"
@@ -79,6 +80,7 @@ func main() {
         "--shebang": shebang.Execute,
         "--termclear": termclear.Execute,
         "--head": head.Execute,
+        "--version": version.Execute,
     }
 
     cmdKey := args[0]

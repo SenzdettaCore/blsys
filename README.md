@@ -85,6 +85,7 @@ function blsys::install() {
         # $__root__ (variable, value = <rootdir>)
         # $__manifest__ (variable, value = <rootdir>/manifest.meta)
         # $__bspec__ (variable, value = <rootdir>/packages.bspec)
+        # $__initcaller_state__ (variable, value = install)
 
     # Your install logic goes here
 }; readonly -f blsys::install
@@ -98,6 +99,7 @@ function blsys::uninstall() {
         # $__root__ (variable, value = <rootdir>)
         # $__manifest__ (variable, value = <rootdir>/manifest.meta)
         # $__bspec__ (variable, value = <rootdir>/packages.bspec)
+        # $__initcaller_state__ (variable, value = uninstall)
 
     # Your uninstall logic goes here
 }; readonly -f blsys::uninstall
