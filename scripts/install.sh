@@ -68,7 +68,7 @@ fi
 msgblsys='Updating'
 if ! command -v blsys > /dev/null 2>&1; then
     msgblsys='Installing'
-    echo -e "\x1b[0;33m[!] \x1b[0mBuild system: \x1b[0;32mblsys \x1b[0mnot installed!" >&2
+    echo -e "\x1b[0;33m[!] \x1b[0mBlsys is not installed!" >&2
 fi
 
 function detect_libc() {

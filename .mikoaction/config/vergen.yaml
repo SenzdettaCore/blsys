@@ -1,0 +1,7 @@
+- File: version.txt
+  replace: "version: "
+  new: '"{newstr}"'
+
+- File: module/core/help/execute.go
+  replace: "const __version__ = "
+  new: '"{newstr}"'

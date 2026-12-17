@@ -137,12 +137,14 @@ jobs:
         run: |
           set -euo pipefail
 
+          STATIC_FLAG=""
           if [[ "${TARGET_OS}" = 'android' ]]; then
             NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-$(ls -d /usr/local/lib/android/sdk/ndk/* | sort -V | tail -n 1)}"
             TOOLCHAIN="${NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin"
             CC_BIN="${TOOLCHAIN}/${CC_NAME}"
           else
             CC_BIN="${CC_NAME}"
+            STATIC_FLAG="-static"
           fi
 
           SRC_DIR="${GITHUB_WORKSPACE}/module/iofs/editor/kilo-v0.0.1"
@@ -157,7 +159,7 @@ jobs:
           mkdir -p "$(dirname "${OUT_FILE}")"
           rm -f "${OUT_FILE}"
 
-          "${CC_BIN}" ${EXTRA_FLAGS} \
+          "${CC_BIN}" ${EXTRA_FLAGS} ${STATIC_FLAG} \
             -O3 \
             -flto \
             -s \
@@ -200,6 +202,7 @@ jobs:
 
           mkdir -p "${OUT_DIR}"
 
+          export GOTOOLCHAIN=auto
           go mod tidy
           go build \
             -buildvcs='false' \

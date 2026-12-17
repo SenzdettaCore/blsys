@@ -18,6 +18,7 @@ import (
     "github.com/SenzdettaCore/blsys/module/iofs/cat"
     "github.com/SenzdettaCore/blsys/module/iofs/editor"
     "github.com/SenzdettaCore/blsys/module/iofs/shebang"
+    "github.com/SenzdettaCore/blsys/module/iofs/head"
     "github.com/SenzdettaCore/blsys/module/net/fhttp"
     "github.com/SenzdettaCore/blsys/module/package/install"
     "github.com/SenzdettaCore/blsys/module/package/goinstall"
@@ -77,6 +78,7 @@ func main() {
         "--gitclone": gitclone.Execute,
         "--shebang": shebang.Execute,
         "--termclear": termclear.Execute,
+        "--head": head.Execute,
     }
 
     cmdKey := args[0]

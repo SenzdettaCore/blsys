@@ -21,8 +21,8 @@ func parseManifestFile(filePath string) (
     var (
         currentGroup string
         inArrayBlock bool
-        arrayKey string
-        arrayBuffer []string
+        arrayKey     string
+        arrayBuffer  []string
     )
 
     scanner := bufio.NewScanner(file)
@@ -50,7 +50,7 @@ func parseManifestFile(filePath string) (
                 inArrayBlock = false
 
                 result[arrayKey] = strings.Join(
-                    arrayBuffer, " ",
+                    arrayBuffer, "\n",
                 )
 
                 arrayKey = ""
@@ -113,7 +113,7 @@ func parseManifestFile(filePath string) (
                 )
 
                 result[arrayKey] = strings.Join(
-                    extractArrayValues(inner), " ",
+                    extractArrayValues(inner), "\n",
                 )
 
                 inArrayBlock = false
