@@ -52,6 +52,10 @@ if [[ ! -d '/data/data/com.termux' || ! -d '/storage/emulated/0/Android' ]]; the
     fi
 fi
 
+if [[ "${__blsys_install_sh_no_output__}" == true ]]; then
+    exec > /dev/null 2>&1
+fi
+
 : '[ Compiling: kilo v0.0.1 ]'; {
     KILO_PATH='module/iofs/editor/kilo-v0.0.1'
     KILO_BIN='module/iofs/editor/bin'
@@ -70,12 +74,10 @@ fi
         -fstack-protector-strong \
         -D_FORTIFY_SOURCE=3 \
         "${__root__}/${KILO_PATH}/kilo.c" \
-        -o "${__root__}/${KILO_BIN}/kilo"
+        -o "${__root__}/${KILO_BIN}/kilo" ${suppressor}
 }
 
 : '[ Compiling: blsys ]'; {
-    export GOTOOLCHAIN='auto'
-
     BLSYS_PATH='.'
     BLSYS_BIN="${PREFIX:-/usr}/bin"
     BLSYS_DSPATH='blsys.go'
@@ -90,6 +92,9 @@ fi
 
     (
         cd "${__root__}"
+
+        export GOTOOLCHAIN='auto'
+
         command go mod tidy
         command go build \
             -buildvcs='false' \
