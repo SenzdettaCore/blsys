@@ -105,18 +105,24 @@ jobs:
           cache: true
 
       - name: Install packages
-        if: ${{ matrix.os == 'linux' }}
         run: |
           set -euo pipefail
           export DEBIAN_FRONTEND='noninteractive'
 
-          sudo apt-get update 
+          sudo apt-get update
           sudo apt-get install -y \
-            gcc \
-            clang \
-            make \
+            binutils \
             llvm \
-            lld
+            make \
+            lld \
+            gcc \
+            clang
+
+      - name: Install cross compile packages
+        if: ${{ matrix.os == 'linux' }}
+        run: |
+          set -euo pipefail
+          export DEBIAN_FRONTEND='noninteractive'
 
           sudo apt-get install -y \
             gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
