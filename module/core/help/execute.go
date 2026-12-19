@@ -11,8 +11,9 @@ import (
 
 func Execute(args []string) {
     var (
-        example  bool
+        example bool
         showinfo bool
+        moduleFilter string
     )
 
     for i := 0; i < len(args); i++ {
@@ -21,6 +22,13 @@ func Execute(args []string) {
                 example = true
             case "--showinfo":
                 showinfo = true
+            case "--module":
+                if i+1 >= len(args) {
+                    invinput.MissingArgument()
+                    os.Exit(1)
+                }
+                i++
+                moduleFilter = args[i]
             default:
                 invinput.InvalidOption(
                     fmt.Sprintf(
@@ -32,7 +40,7 @@ func Execute(args []string) {
         }
     }
 
-    const __version__ = "v0.1.20261217"
+    const __version__ = "v0.1.20261219"
 
     fmt.Printf(
         "%s[ %sBLSYS %s%s %s]%s\n" +
@@ -54,7 +62,7 @@ func Execute(args []string) {
     )
     fmt.Println()
 
-    renderModhelp(showinfo, example)
+    renderModhelp(showinfo, example, moduleFilter)
 
     fmt.Printf(
         "%s[ %sMade with %s❤ %s~love. %s]%s\n",

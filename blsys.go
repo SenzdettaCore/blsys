@@ -35,6 +35,7 @@ import (
     "github.com/SenzdettaCore/blsys/module/system/runcmd"
     "github.com/SenzdettaCore/blsys/module/system/arch"
     "github.com/SenzdettaCore/blsys/module/system/libtype"
+    "github.com/SenzdettaCore/blsys/module/system/getconf"
     "github.com/SenzdettaCore/blsys/module/term/termclear"
 )
 
@@ -81,6 +82,7 @@ func main() {
         "--termclear": termclear.Execute,
         "--head": head.Execute,
         "--version": version.Execute,
+        "--getconf": getconf.Execute,
     }
 
     cmdKey := args[0]

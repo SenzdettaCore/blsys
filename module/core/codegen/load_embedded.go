@@ -14,7 +14,10 @@ func loadEmbedded(name string, noExt bool) ([]byte, error) {
         "scripts",
         filepath.ToSlash(fileName),
     )
-    return fs.ReadFile(embeddedScripts, targetPath)
+
+    return fs.ReadFile(
+        embeddedScripts, targetPath,
+    )
 }
 
 // Copyright (c) 2026 Senzdetta

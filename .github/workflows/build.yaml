@@ -9,7 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     strategy:
       fail-fast: false
       matrix:
@@ -113,7 +112,10 @@ jobs:
 
           sudo apt-get update 
           sudo apt-get install -y \
+            gcc \
             clang \
+            make \
+            llvm \
             lld
 
           sudo apt-get install -y \
@@ -162,6 +164,7 @@ jobs:
           "${CC_BIN}" ${EXTRA_FLAGS} ${STATIC_FLAG} \
             -O3 \
             -flto \
+            -fuse-ld='lld' \
             -s \
             -fno-strict-overflow \
             -fno-delete-null-pointer-checks \
@@ -171,8 +174,52 @@ jobs:
             "${SRC_FILE}" \
             -o "${OUT_FILE}"
 
-          file "${OUT_FILE}" || true
-          ls -lh "${OUT_FILE}"
+          llvm-strip "${OUT_FILE}"
+
+      - name: Build getconf v3.25.1
+        env:
+          TARGET_OS: ${{ matrix.os }}
+          CC_NAME: ${{ matrix.c_cc }}
+          EXTRA_FLAGS: ${{ matrix.c_flags }}
+        run: |
+          set -euo pipefail
+
+          STATIC_FLAG=""
+          if [[ "${TARGET_OS}" = 'android' ]]; then
+            NDK_ROOT="${ANDROID_NDK_LATEST_HOME:-$(ls -d /usr/local/lib/android/sdk/ndk/* | sort -V | tail -n 1)}"
+            TOOLCHAIN="${NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+            CC_BIN="${TOOLCHAIN}/${CC_NAME}"
+          else
+            CC_BIN="${CC_NAME}"
+            STATIC_FLAG="-static"
+          fi
+
+          SRC_DIR="${GITHUB_WORKSPACE}/module/system/getconf/getconf-v3.25.1"
+          SRC_FILE="${SRC_DIR}/getconf-mod.c"
+          OUT_FILE="${GITHUB_WORKSPACE}/module/system/getconf/bin/getconf"
+
+          if [[ ! -f "${SRC_FILE}" ]]; then
+            echo -e "Source file not found: ${SRC_FILE}"
+            exit 1
+          fi
+
+          mkdir -p "$(dirname "${OUT_FILE}")"
+          rm -f "${OUT_FILE}"
+
+          "${CC_BIN}" ${EXTRA_FLAGS} ${STATIC_FLAG} \
+            -O3 \
+            -flto \
+            -fuse-ld='lld' \
+            -s \
+            -fno-strict-overflow \
+            -fno-delete-null-pointer-checks \
+            -fstack-protector-strong \
+            -D_FORTIFY_SOURCE=3 \
+            -I "${SRC_DIR}" \
+            "${SRC_FILE}" \
+            -o "${OUT_FILE}"
+
+          llvm-strip "${OUT_FILE}"
 
       - name: Build blsys
         env:
@@ -255,7 +302,6 @@ jobs:
           find downloaded_artifacts -type f -exec mv -f {} release-assets/ \;
 
           rm -rf downloaded_artifacts
-          ls -lh release-assets/
 
       - name: Reset and publish latest release
         env:

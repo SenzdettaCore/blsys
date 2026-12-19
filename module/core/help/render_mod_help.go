@@ -9,7 +9,7 @@ import (
     "github.com/SenzdettaCore/blsys/utils/color"
 )
 
-func renderModhelp(showinfo, example bool) {
+func renderModhelp(showinfo, example bool, moduleFilter string) {
     modules, err := loadModInfo()
     if err != nil {
         fmt.Printf(
@@ -17,6 +17,71 @@ func renderModhelp(showinfo, example bool) {
             color.R, color.N, color.GG, color.DG, color.GG, err, color.DG, color.N,
         )
         return
+    }
+
+    if strings.TrimSpace(moduleFilter) != "" {
+        var targets []string
+        for _, part := range strings.Split(
+            moduleFilter, ",",
+        ) {
+            t := strings.ToLower(
+                strings.TrimSpace(part),
+            )
+
+            if t != "" {
+                targets = append(targets, t)
+            }
+        }
+
+        var filtered []ModInfoBlock
+        for _, m := range modules {
+            fullName := strings.ToLower(
+                strings.TrimSpace(m.Name),
+            )
+
+            groupName := strings.ToLower(
+                extractModuleGroup(m.Name),
+            )
+
+            baseName := fullName
+            if idx := strings.LastIndexByte(
+                fullName, '/',
+            ); idx != -1 {
+                baseName = fullName[idx+1:]
+            }
+
+            flagName := strings.ToLower(
+                strings.TrimPrefix(
+                    strings.TrimSpace(m.Flag),
+                    "--",
+                ),
+            )
+
+            matched := false
+            for _, t := range targets {
+                if (t == fullName ||
+                    t == baseName ||
+                    t == groupName ||
+                    t == flagName) {
+                        matched = true
+                        break
+                }
+            }
+
+            if matched {
+                filtered = append(filtered, m)
+            }
+        }
+
+        if len(filtered) == 0 {
+            fmt.Printf(
+                "%s[!] %sNo module matched filter: %s%s%s\n\n",
+                color.R, color.N, color.GG, moduleFilter, color.N,
+            )
+            return
+        }
+
+        modules = filtered
     }
 
     grouped := make(map[string][]ModInfoBlock)

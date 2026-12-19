@@ -19,6 +19,7 @@ func Execute(args []string) {
     var (
         rawInput string
         noExt bool
+        readDoc bool
     )
 
     for i := 0; i < len(args); i++ {
@@ -28,6 +29,8 @@ func Execute(args []string) {
                 return
             case "--noext":
                 noExt = true
+            case "--readdoc":
+                readDoc = true
             default:
                 if len(
                     args[i],
@@ -56,26 +59,40 @@ func Execute(args []string) {
         os.Exit(1)
     }
 
+    if readDoc && sourceType != "imod" {
+        utils.Error(
+            fmt.Errorf(
+                "--readdoc is only supported for imod, got %s",
+                sourceType,
+            ),
+        )
+        os.Exit(1)
+    }
+
     var (
         content []byte
         err error
     )
 
-    switch sourceType {
-        case "imod":
-            content, err = loadEmbedded(sourceTarget, noExt)
-        case "xmod":
-            content, err = loadLocal(sourceTarget, noExt)
-        case "netmod":
-            content, err = loadRemote(sourceTarget, noExt)
-        default:
-            utils.Error(
-                fmt.Errorf(
-                    "invalid module type: %s",
-                    sourceType,
-                ),
-            )
-            os.Exit(1)
+    if readDoc {
+        content, err = loadEmbeddedDoc(sourceTarget, noExt)
+    } else {
+        switch sourceType {
+            case "imod":
+                content, err = loadEmbedded(sourceTarget, noExt)
+            case "xmod":
+                content, err = loadLocal(sourceTarget, noExt)
+            case "netmod":
+                content, err = loadRemote(sourceTarget, noExt)
+            default:
+                utils.Error(
+                    fmt.Errorf(
+                        "invalid module type: %s",
+                        sourceType,
+                    ),
+                )
+                os.Exit(1)
+        }
     }
 
     if err != nil {

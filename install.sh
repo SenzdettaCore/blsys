@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
 
+if [[
+    ! -d '/data/data/com.termux' &&
+    ! -d '/storage/emulated/0/Android/data'
+]]; then
+    if [[ ${EUID} -ne 0 ]]; then
+        echo -e "\x1b[1;31m[!] \x1b[0mEUID: \x1b[0;32m${EUID} \x1b[0mroot required!" >&2
+        exit 1
+    fi
+fi
+
 function newline_echo() {
     if [[ "${__blsys_install_sh_no_output__}" == true ]]; then
         printf '\n'
@@ -50,40 +60,45 @@ dir="$(
 
 export __root__="${dir}"
 
-euid="${EUID}"
+function clang_compile() {
+    local target_path="${1}"
+    local target_bin="${2}"
 
-if [[ ! -d '/data/data/com.termux' || ! -d '/storage/emulated/0/Android' ]]; then
-    if [[ ${euid} -ne 0 ]]; then
-        newline_echo
-        echo -e "\x1b[1;31m[!] \x1b[0mEUID: \x1b[0;32m${euid} \x1b[0mneed sudo!"
-        exit 1
-    fi
-fi
-
-if [[ "${__blsys_install_sh_no_output__}" == true ]]; then
-    exec > /dev/null 2>&1
-fi
-
-: '[ Compiling: kilo v0.0.1 ]'; {
-    KILO_PATH='module/iofs/editor/kilo-v0.0.1'
-    KILO_BIN='module/iofs/editor/bin'
-
-    if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
-        echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32m${KILO_PATH}/kilo.c \x1b[1;90m-> \x1b[0;32m${KILO_BIN}/kilo\x1b[0m"
-    fi
+    echo -e "${target_path%/*}"
+    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32m${target_path} \x1b[1;90m-> \x1b[0;32m${target_bin}\x1b[0m"
 
     command clang \
         -O3 \
         -flto \
         -march='native' \
+        -fuse-ld='lld' \
         -s \
         -fno-strict-overflow \
         -fno-delete-null-pointer-checks \
         -fstack-protector-strong \
         -D_FORTIFY_SOURCE=3 \
-        "${__root__}/${KILO_PATH}/kilo.c" \
-        -o "${__root__}/${KILO_BIN}/kilo" ${suppressor}
+        -I "${__root__}/${target_path%/*}" \
+        "${__root__}/${target_path}" \
+        -o "${__root__}/${target_bin}"
+
+    if command -v 'llvm-strip' > /dev/null 2>&1; then
+        command llvm-strip "${__root__}/${target_bin}"
+    elif command -v 'strip' > /dev/null 2>&1; then
+        command strip "${__root__}/${target_bin}"
+    fi
 }
+
+if [[ "${__blsys_install_sh_no_output__}" == true ]]; then
+    exec > /dev/null 2>&1
+fi
+
+clang_compile \
+    'module/iofs/editor/kilo-v0.0.1/kilo.c' \
+    'module/iofs/editor/bin/kilo'
+
+clang_compile \
+    'module/system/getconf/getconf-v3.25.1/getconf-mod.c' \
+    'module/system/getconf/bin/getconf'
 
 : '[ Compiling: blsys ]'; {
     BLSYS_PATH='.'
@@ -94,15 +109,12 @@ fi
         command rm -f "${BLSYS_BIN}/blsys"
     fi
 
-    if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
-        echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32m${BLSYS_DSPATH} \x1b[1;90m-> \x1b[0;32m${BLSYS_BIN}/blsys\x1b[0m"
-    fi
+    echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32m${BLSYS_DSPATH} \x1b[1;90m-> \x1b[0;32m${BLSYS_BIN}/blsys\x1b[0m"
 
     (
         cd "${__root__}"
 
         export GOTOOLCHAIN='auto'
-
         command go mod tidy
         command go build \
             -buildvcs='false' \
@@ -120,8 +132,6 @@ fi
 }
 
 if command -v blsys > /dev/null 2>&1; then
-    if [[ "${__blsys_install_sh_no_output__}" != true ]]; then
-        echo -e "\x1b[0;32m[+] \x1b[0mBlsys installed!"
-    fi
+    echo -e "\x1b[0;32m[+] \x1b[0mBlsys installed!"
     exit 0
 fi

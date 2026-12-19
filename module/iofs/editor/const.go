@@ -3,8 +3,8 @@
 package editor
 
 const (
-    kiloDirRelPath = "blsys/module/editor"
-    kiloBinRelPath = "blsys/module/editor/kilo"
+    kiloDirRelPath = "blsys-bin-extracted/editor"
+    kiloBinRelPath = "blsys-bin-extracted/editor/kilo"
     altScreenEnter = "\x1b[?1049h"
     altScreenExit = "\x1b[?1049l"
 )

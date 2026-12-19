@@ -157,9 +157,7 @@ import '(
 )'
 ```
 
-<!-- coming soon
-You can open the `module/core/codegen/docs/` directory or with `blsys --codegen <mod> --readdocs` to read the full documentation for each built-in module.
--->
+You can open the `module/core/codegen/docs/` directory or with `blsys --codegen <mod> --readdoc` to read the full documentation for each built-in module.
 
 Then, list your app's dependencies in `packages.bspec`. <br>
 This file is where you install your packages, and it accepts regular Bash syntax such as loops, conditionals, variables, functions, and so on.
@@ -344,24 +342,21 @@ Basically: **just use it / ready to go**.
 
 ---
 
-## Git History Warning
-This repository is periodically cleaned up—including Git object pruning, commit history rewrites, and force pushes.
-
-### Potential Impacts
-- **Commit Hash (SHA) Changes:** Old commit hashes may change or become unavailable after history cleanup and garbage collection.
-- **Diverged Branches:** Previously cloned local branches may diverge from the remote, causing conflicts when running `git pull`.
-
-### Recommendations for Users & Scripts
-- **Do not rely on raw commit hashes** (such as checking out a specific SHA inside automated scripts).
-- If you encounter errors during `git pull` or `git checkout` after a history cleanup, perform a **fresh clone** or force-sync your local copy (`git fetch` followed by `git reset --hard origin/<branch>`).
-
----
-
-## Credits
-### Kilo Editor
+## Credits & Thanks For
+### Antirez: Kilo Editor v0.0.1
 - Feature: `--editor <namefile>`
-- Source Code: `module/editor/kilo`
-- Creator: [`antirez/kilo`](https://github.com/antirez/kilo)
+- Source Code: `module/iofs/editor/kilo-v0.0.1`
+- From: [`github.com/antirez/kilo`](https://github.com/antirez/kilo)
+- Creator: `antirez`
 - Readme: [`README.md`](module/iofs/editor/kilo-v0.0.1/README.md)
-- License: [`LICENSE (BSD-2-Clause)`](module/iofs/editor/kilo-v0.0.1/LICENSE)
-- Modified Info: [`modified_info.md`](module/iofs/editor/kilo-v0.0.1/modified_info.md)
+- License: [`BSD-2-Clause`](module/iofs/editor/kilo-v0.0.1/LICENSE)
+- Modified Info: [`modified_info`](module/iofs/editor/kilo-v0.0.1/modified_info.md)
+
+### NetBSD Foundation: Getconf v3.25.1
+- Feature: `--getconf <args...>`
+- Source Code: `module/system/getconf/getconf-v3.25.1`
+- From: [`github.com/alpinelinux/aports/main/musl/getconf.c`](https://github.com/alpinelinux/aports/blob/master/main/musl/getconf.c)
+- Creator: `The NetBSD Foundation, J.T. Conklin (orig.), Timo Teräs (Alpine/musl rewrite)`
+- Readme: `N/A (upstream file has no dedicated README)`
+- License: [`BSD-2-Clause`](module/system/getconf/getconf-v3.25.1/LICENSE)
+- Modified Info: [`modified_info`](module/system/getconf/getconf-v3.25.1/modified_info.md)
