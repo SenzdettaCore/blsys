@@ -5,6 +5,5 @@ module "system/getconf" {
     example = [
         "--getconf -a",
         "--getconf PAGE_SIZE",
-        "--getconf NPROCESSORS_ONLN /",
     ]
 }
