@@ -40,14 +40,14 @@ func Execute(args []string) {
         }
     }
 
-    const __version__ = "v0.1.20261219"
+    const __version__ = "v0.20261220.0403"
 
     fmt.Printf(
         "%s[ %sBLSYS %s%s %s]%s\n" +
         "%s[ %sSenzdetta Installer Framework & Scripting Utility %s]%s\n" +
         "%s[ %sDeveloped by %s@Senzdetta %s(%sgithub.com/Senzdetta%s) ]%s\n" +
         "%s[ %sPublished at %sgithub.com/SenzdettaCore/blsys %s]%s\n" +
-        "%s[ %sLicensed under %sApache 2.0 %s]%s\n",
+        "%s[ %sLicensed under %sGPL-3.0 %s]%s\n",
         color.DG, color.N, color.GG, __version__, color.DG, color.N,
         color.DG, color.N, color.DG, color.N,
         color.DG, color.N, color.GG, color.DG, color.GG, color.DG, color.N,
