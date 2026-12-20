@@ -64,7 +64,6 @@ function clang_compile() {
     local target_path="${1}"
     local target_bin="${2}"
 
-    echo -e "${target_path%/*}"
     echo -e "\x1b[1;34m[*] \x1b[0mCompiling: \x1b[0;32m${target_path} \x1b[1;90m-> \x1b[0;32m${target_bin}\x1b[0m"
 
     command clang \

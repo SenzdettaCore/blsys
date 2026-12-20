@@ -111,9 +111,14 @@ jobs:
 
           sudo apt-get update
           sudo apt-get install -y \
+            coreutils \
+            findutils \
             binutils \
             llvm \
             make \
+            automake \
+            autoconf \
+            gawk \
             lld \
             gcc \
             clang
