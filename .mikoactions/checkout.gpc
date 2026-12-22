@@ -1,3 +1,3 @@
 checkout: {
-    'mikoactions/vergen.rb'
+    'raw.githubusercontent.com/SenzdettaCore/miko/main/mikoactions/vergen.rb'
 }
