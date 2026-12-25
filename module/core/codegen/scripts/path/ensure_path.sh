@@ -19,11 +19,17 @@ function path::ensure_path() {
         fi
     done
 
+    local appname="$(
+        command blsys \
+            --manifest "${__root__}/manifest.meta" \
+            --get 'appname'
+    )"
+
     if [[ -d "${__root__}/.resdata" ]]; then
         command blsys \
             --create \
             --type 'dir' \
-            --target "${HOME}/.local/share/${__appname__}" \
+            --target "${HOME}/.local/share/${appname}" \
             --mode 0755
     fi
 }
