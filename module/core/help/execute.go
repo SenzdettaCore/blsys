@@ -40,7 +40,7 @@ func Execute(args []string) {
         }
     }
 
-    const __version__ = "v0.20261225.2058"
+    const __version__ = "v0.20261225.2145"
 
     fmt.Printf(
         "%s[ %sBLSYS %s%s %s]%s\n" +
