@@ -38,6 +38,9 @@ function path::ensure_path() {
             break
         done
 
+        printf 'DBG_RESDATA root=%q has_data=%d lsfile=(%q)\n' \
+            "${__root__}" "${has_data}" "${lsfile[*]}" >&2
+
         if (( has_data == 1 )); then
             local appname
             appname="$(
@@ -47,6 +50,8 @@ function path::ensure_path() {
             )"
 
             if [[ -n "${appname}" && ! -d "${HOME}/.local/share/${appname}" ]]; then
+                printf 'HIT_CREATE target=%q\n' \
+                    "${HOME}/.local/share/${appname}" >&2
                 command blsys \
                     --create \
                     --type 'dir' \
