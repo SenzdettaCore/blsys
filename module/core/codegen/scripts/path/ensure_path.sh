@@ -18,6 +18,14 @@ function path::ensure_path() {
                 --mode 0755
         fi
     done
+
+    if [[ -d "${__root__}/.resdata" ]]; then
+        command blsys \
+            --create \
+            --type 'dir' \
+            --target "${HOME}/.local/share/${__appname__}" \
+            --mode 0755
+    fi
 }
 
 # Copyright (c) 2026 Senzdetta
