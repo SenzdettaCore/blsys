@@ -177,15 +177,9 @@ jobs:
             -flto \
             -fuse-ld='lld' \
             -s \
-            -fno-strict-overflow \
-            -fno-delete-null-pointer-checks \
-            -fstack-protector-strong \
-            -D_FORTIFY_SOURCE=3 \
             -I "${SRC_DIR}" \
             "${SRC_FILE}" \
             -o "${OUT_FILE}"
-
-          llvm-strip "${OUT_FILE}"
 
       - name: Build getconf v3.25.1
         env:
@@ -222,15 +216,9 @@ jobs:
             -flto \
             -fuse-ld='lld' \
             -s \
-            -fno-strict-overflow \
-            -fno-delete-null-pointer-checks \
-            -fstack-protector-strong \
-            -D_FORTIFY_SOURCE=3 \
             -I "${SRC_DIR}" \
             "${SRC_FILE}" \
             -o "${OUT_FILE}"
-
-          llvm-strip "${OUT_FILE}"
 
       - name: Build blsys
         env:
