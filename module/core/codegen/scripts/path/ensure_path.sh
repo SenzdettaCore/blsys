@@ -19,18 +19,41 @@ function path::ensure_path() {
         fi
     done
 
-    local appname="$(
-        command blsys \
-            --manifest "${__root__}/manifest.meta" \
-            --get 'appname'
-    )"
-
     if [[ -d "${__root__}/.resdata" ]]; then
-        command blsys \
-            --create \
-            --type 'dir' \
-            --target "${HOME}/.local/share/${appname}" \
-            --mode 0755
+        local -a lsfile=()
+
+        builtin mapfile -t lsfile < <(
+            command blsys \
+                --find "${__root__}/.resdata/" \
+                --type 'all' \
+                --maxdepth 1 \
+                --basename
+        )
+
+        local has_data=0
+        local item
+        for item in "${lsfile[@]}"; do
+            [[ -z "${item}" || "${item}" == '__gitkeep__' ]] && continue
+            has_data=1
+            break
+        done
+
+        if (( has_data == 1 )); then
+            local appname
+            appname="$(
+                command blsys \
+                    --manifest "${__root__}/manifest.meta" \
+                    --get 'appname'
+            )"
+
+            if [[ -n "${appname}" && ! -d "${HOME}/.local/share/${appname}" ]]; then
+                command blsys \
+                    --create \
+                    --type 'dir' \
+                    --target "${HOME}/.local/share/${appname}" \
+                    --mode 0755
+            fi
+        fi
     fi
 }
 
