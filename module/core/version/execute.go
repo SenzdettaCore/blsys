@@ -7,7 +7,7 @@ import (
 )
 
 func Execute(args []string) {
-    const __version__ = "v0.20261226.0057"
+    const __version__ = "v0.20261228.2156"
     fmt.Printf(
         "%s\n",
         __version__,
